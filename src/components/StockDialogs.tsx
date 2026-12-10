@@ -75,6 +75,8 @@ const types: Record<string, { label: string; tone: BadgeTone }> = {
   restock: { label: "Restock", tone: "success" },
   damage: { label: "Damaged", tone: "danger" },
   adjustment: { label: "Correction", tone: "warning" },
+  sale: { label: "Sold", tone: "info" },
+  return: { label: "Returned", tone: "purple" },
 };
 
 /** Without an item, the history of everything. */

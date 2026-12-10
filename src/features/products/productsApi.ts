@@ -11,6 +11,7 @@ export type Variant = {
   final_price: string;
   cost_price: string | null;
   stock_quantity: number;
+  reserved_quantity: number;
 };
 
 export type Product = {

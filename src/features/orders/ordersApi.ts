@@ -1,0 +1,74 @@
+import { baseApi } from "../../services/baseApi";
+import type { PageMeta } from "../../services/types";
+
+export type OrderStatus = "placed" | "confirmed" | "send_to_delivery" | "delivered" | "cancelled";
+
+export type Order = {
+  uuid: string;
+  customer_name: string;
+  customer_phone: string;
+  district: string;
+  thana: string;
+  address: string;
+  note: string | null;
+  status: OrderStatus;
+  next_statuses: OrderStatus[];
+  subtotal: string;
+  delivery_charge: string;
+  total: string;
+  items: Array<{ uuid: string; product_name: string; variant_name: string; unit_price: string; quantity: number; line_total: string }>;
+  created_by: string;
+  created_at: string;
+};
+
+export type OrderInput = {
+  customer_name: string;
+  customer_phone: string;
+  district: string;
+  thana: string;
+  address: string;
+  note: string | null;
+  items: Array<{ variant_uuid: string; quantity: number }>;
+};
+
+export type DeliveryCharges = {
+  default_charge: string | null;
+  districts: Array<{ district: string; charge: string | null }>;
+};
+
+type ListParams = { page: number; limit: number; search?: string; status?: OrderStatus };
+
+export const ordersApi = baseApi.injectEndpoints({
+  endpoints: (build) => ({
+    getOrders: build.query<{ items: Order[]; meta: PageMeta }, ListParams>({
+      query: (params) => ({ url: "/orders", params }),
+      providesTags: ["Order"],
+    }),
+    getOrder: build.query<Order, string>({ query: (uuid) => `/orders/${uuid}`, providesTags: ["Order"] }),
+    createOrder: build.mutation<Order, OrderInput>({
+      query: (body) => ({ url: "/orders", method: "POST", body }),
+      invalidatesTags: ["Order", "Stock", "Product"],
+    }),
+    setOrderStatus: build.mutation<Order, { uuid: string; status: OrderStatus }>({
+      query: ({ uuid, status }) => ({ url: `/orders/${uuid}/status`, method: "PATCH", body: { status } }),
+      invalidatesTags: ["Order", "Stock", "Product"],
+    }),
+    getDeliveryCharges: build.query<DeliveryCharges, void>({
+      query: () => "/delivery-charges",
+      providesTags: ["DeliveryCharge"],
+    }),
+    setDeliveryCharges: build.mutation<DeliveryCharges, Record<string, string | null>>({
+      query: (charges) => ({ url: "/delivery-charges", method: "PUT", body: { charges } }),
+      invalidatesTags: ["DeliveryCharge"],
+    }),
+  }),
+});
+
+export const {
+  useGetOrdersQuery,
+  useGetOrderQuery,
+  useCreateOrderMutation,
+  useSetOrderStatusMutation,
+  useGetDeliveryChargesQuery,
+  useSetDeliveryChargesMutation,
+} = ordersApi;
