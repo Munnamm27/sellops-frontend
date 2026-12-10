@@ -1,9 +1,9 @@
 import { Eye, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import { useOutletContext } from "react-router";
-import { NewOrder, OrderDetails, orderNumber, statuses, taka } from "../components/OrderDialogs";
+import { Link, useOutletContext } from "react-router";
+import { NewOrder, orderNumber, statuses, taka } from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
-import { Alert, Badge, Button, IconButton, Input, Pagination, Select, Table } from "../components/ui";
+import { Alert, Badge, Button, Input, Pagination, Select, Table } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
 import { useGetOrdersQuery, type Order, type OrderStatus } from "../features/orders/ordersApi";
 import { errorMessage } from "../services/errorMessage";
@@ -15,7 +15,6 @@ export function OrdersPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<OrderStatus | "">("");
   const [creating, setCreating] = useState(false);
-  const [viewing, setViewing] = useState<string | null>(null);
   const orders = useGetOrdersQuery(
     { page, limit: 10, ...(search && { search }), ...(status && { status }) },
     { skip: !can("order.view") },
@@ -77,7 +76,9 @@ export function OrdersPage() {
               header: "Order",
               cell: (order) => (
                 <span>
-                  {orderNumber(order)}
+                  <Link to={`/orders/${order.uuid}`} className="font-medium text-brand-dark hover:underline">
+                    {orderNumber(order)}
+                  </Link>
                   <span className="block text-xs text-ink-secondary">{new Date(order.created_at).toLocaleDateString()}</span>
                 </span>
               ),
@@ -106,9 +107,14 @@ export function OrdersPage() {
               header: "Actions",
               numeric: true,
               cell: (order) => (
-                <IconButton label={`Open order ${orderNumber(order)}`} onClick={() => setViewing(order.uuid)}>
+                <Link
+                  to={`/orders/${order.uuid}`}
+                  aria-label={`Open order ${orderNumber(order)}`}
+                  title={`Open order ${orderNumber(order)}`}
+                  className="inline-flex size-8 items-center justify-center rounded-lg text-ink-secondary transition hover:bg-brand-tint hover:text-brand-dark"
+                >
                   <Eye size={15} />
-                </IconButton>
+                </Link>
               ),
             },
           ]}
@@ -117,7 +123,6 @@ export function OrdersPage() {
       {orders.data && orders.data.meta.totalPages > 1 && <Pagination meta={orders.data.meta} onPageChange={setPage} />}
 
       {creating && <NewOrder onClose={() => setCreating(false)} />}
-      {viewing && <OrderDetails uuid={viewing} canUpdate={can("order.update")} onClose={() => setViewing(null)} />}
     </div>
   );
 }

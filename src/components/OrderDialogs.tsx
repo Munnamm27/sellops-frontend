@@ -1,11 +1,11 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useCreateOrderMutation, useGetDeliveryChargesQuery, useGetOrderQuery, useSetOrderStatusMutation, type Order, type OrderStatus } from "../features/orders/ordersApi";
+import { useCreateOrderMutation, useGetDeliveryChargesQuery, type Order, type OrderStatus } from "../features/orders/ordersApi";
 import { useGetProductsQuery } from "../features/products/productsApi";
 import { formValues } from "../lib/formValues";
 import { errorMessage } from "../services/errorMessage";
 import { FormModal } from "./FormModal";
-import { Alert, Badge, Button, IconButton, Input, Modal, Select, Spinner, Textarea, type BadgeTone } from "./ui";
+import { Alert, IconButton, Input, Select, Textarea, type BadgeTone } from "./ui";
 
 export const statuses: Record<OrderStatus, { label: string; action: string; tone: BadgeTone }> = {
   placed: { label: "Placed", action: "Mark placed", tone: "info" },
@@ -146,7 +146,7 @@ export function NewOrder({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Totals({ subtotal, charge, total }: { subtotal: string | number; charge: string | null; total: string | number }) {
+export function Totals({ subtotal, charge, total }: { subtotal: string | number; charge: string | null; total: string | number }) {
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-y-1 border-t border-line pt-3 text-[13px] tabular-nums">
       <dt className="text-ink-secondary">Subtotal</dt>
@@ -156,74 +156,5 @@ function Totals({ subtotal, charge, total }: { subtotal: string | number; charge
       <dt className="font-semibold text-heading">Total</dt>
       <dd className="text-right font-semibold text-heading">{taka(total)}</dd>
     </dl>
-  );
-}
-
-export function OrderDetails({ uuid, canUpdate, onClose }: { uuid: string; canUpdate: boolean; onClose: () => void }) {
-  const { data: order, error } = useGetOrderQuery(uuid);
-  const [setStatus, change] = useSetOrderStatusMutation();
-  const [confirmingCancel, setConfirmingCancel] = useState(false);
-
-  return (
-    <Modal open onClose={onClose} title={order ? `Order ${orderNumber(order)}` : "Order"}>
-      {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
-      {!order && !error && <Spinner />}
-      {order && (
-        <div className="flex flex-col gap-4 text-[13px]">
-          <p className="flex flex-wrap items-center gap-2 text-ink-secondary">
-            <Badge tone={statuses[order.status].tone} dot>
-              {statuses[order.status].label}
-            </Badge>
-            {new Date(order.created_at).toLocaleString()} · taken by {order.created_by}
-          </p>
-          <div>
-            <p className="font-medium text-heading">
-              {order.customer_name} · <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a>
-            </p>
-            <p className="whitespace-pre-line">{order.address}</p>
-            <p className="text-ink-secondary">
-              {order.thana}, {order.district}
-            </p>
-            {order.note && <p className="mt-1 text-ink-secondary">Note: {order.note}</p>}
-          </div>
-          <ul className="divide-y divide-line border-t border-line">
-            {order.items.map((item) => (
-              <li key={item.uuid} className="flex justify-between gap-3 py-2">
-                <span>
-                  {item.product_name} ({item.variant_name})
-                  <span className="block text-xs text-ink-secondary">
-                    {item.quantity} × {taka(item.unit_price)}
-                  </span>
-                </span>
-                <span className="tabular-nums">{taka(item.line_total)}</span>
-              </li>
-            ))}
-          </ul>
-          <Totals subtotal={order.subtotal} charge={order.delivery_charge} total={order.total} />
-          {change.error && <Alert tone="danger">{errorMessage(change.error)}</Alert>}
-          {confirmingCancel && order.next_statuses.includes("cancelled") && (
-            <Alert tone="warning">Cancel this order? Its items go back into available stock. This cannot be undone.</Alert>
-          )}
-          {canUpdate && order.next_statuses.length > 0 && (
-            <div className="flex flex-wrap justify-end gap-2">
-              {order.next_statuses.map((next) => (
-                <Button
-                  key={next}
-                  variant={next === "cancelled" ? (confirmingCancel ? "danger" : "outline") : "primary"}
-                  disabled={change.isLoading}
-                  onClick={() => {
-                    if (next === "cancelled" && !confirmingCancel) return setConfirmingCancel(true);
-                    setConfirmingCancel(false);
-                    setStatus({ uuid: order.uuid, status: next });
-                  }}
-                >
-                  {next === "cancelled" && confirmingCancel ? "Yes, cancel it" : statuses[next].action}
-                </Button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </Modal>
   );
 }

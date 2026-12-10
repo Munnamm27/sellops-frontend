@@ -18,7 +18,7 @@ const rowClass = "flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-[13p
 
 export function Sidebar({ sections, collapsed, onToggleCollapsed, mobileOpen, onCloseMobile }: Props) {
   const { pathname } = useLocation();
-  const activeLabel = sections.find((section) => section.items.some((item) => item.to === pathname))?.label;
+  const activeLabel = sections.find((section) => section.items.some((item) => item.to === pathname || pathname.startsWith(`${item.to}/`)))?.label;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   // the drawer always shows full labels
   const narrow = collapsed && !mobileOpen;
