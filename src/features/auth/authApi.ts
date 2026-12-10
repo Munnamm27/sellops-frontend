@@ -22,8 +22,11 @@ export const authApi = baseApi.injectEndpoints({
     logout: build.mutation<unknown, { refresh_token: string }>({
       query: (body) => ({ url: "/auth/logout", method: "POST", body }),
     }),
+    changePassword: build.mutation<unknown, { old_password: string; new_password: string }>({
+      query: (body) => ({ url: "/auth/change-password", method: "POST", body }),
+    }),
     getMe: build.query<Me, void>({ query: () => "/auth/me", providesTags: ["Me"] }),
   }),
 });
 
-export const { useLoginMutation, useLogoutMutation, useGetMeQuery } = authApi;
+export const { useLoginMutation, useLogoutMutation, useGetMeQuery, useChangePasswordMutation } = authApi;

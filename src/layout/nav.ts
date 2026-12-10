@@ -1,10 +1,12 @@
-import { Boxes, LayoutDashboard, Settings, ShoppingCart, Truck, Users, type LucideIcon } from "lucide-react";
+import { Boxes, Building2, LayoutDashboard, Settings, ShoppingCart, Truck, Users, type LucideIcon } from "lucide-react";
+import type { Me } from "../features/auth/authApi";
 
 export type NavItem = {
   label: string;
   to: string;
   /** permission needed to see it; without one, everyone signed in sees it */
   permission?: string;
+  superadminOnly?: boolean;
 };
 
 export type NavSection = { label: string; icon: LucideIcon; items: NavItem[] };
@@ -44,19 +46,23 @@ export const sections: NavSection[] = [
       { label: "Roles & permissions", to: "/team/roles", permission: "role.view" },
     ],
   },
+  { label: "Platform", icon: Building2, items: [{ label: "Organizations", to: "/platform/organizations", superadminOnly: true }] },
   {
     label: "Settings",
     icon: Settings,
     items: [
       { label: "Organization", to: "/settings/organization", permission: "organization.view" },
+      { label: "Password", to: "/settings/password" },
       { label: "Components", to: "/settings/components" },
     ],
   },
 ];
 
 /** Only what this user may open; sections with nothing left are dropped. */
-export function visibleSections(permissions: string[]): NavSection[] {
+export function visibleSections(me: Me): NavSection[] {
+  const allowed = (item: NavItem) =>
+    item.superadminOnly ? me.is_superadmin : !item.permission || me.permissions.includes(item.permission);
   return sections
-    .map((section) => ({ ...section, items: section.items.filter((item) => !item.permission || permissions.includes(item.permission)) }))
+    .map((section) => ({ ...section, items: section.items.filter(allowed) }))
     .filter((section) => section.items.length > 0);
 }

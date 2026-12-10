@@ -2,15 +2,16 @@ import { ChevronRight, KeyRound, ShieldCheck, Users } from "lucide-react";
 import { Link, useOutletContext } from "react-router";
 import { Alert, Card, StatCard } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
-import { useGetRolesQuery, useGetUserCountQuery } from "../features/roles/rolesApi";
+import { useGetRolesQuery } from "../features/roles/rolesApi";
+import { useGetUsersQuery } from "../features/users/usersApi";
 import { visibleSections } from "../layout/nav";
 
 export function HomePage() {
   const me = useOutletContext<Me>();
   const can = (code: string) => me.permissions.includes(code);
-  const users = useGetUserCountQuery(undefined, { skip: !can("user.view") });
+  const users = useGetUsersQuery({ page: 1, limit: 1 }, { skip: !can("user.view") });
   const roles = useGetRolesQuery(undefined, { skip: !can("role.view") });
-  const shortcuts = visibleSections(me.permissions).filter((section) => section.label !== "Dashboard");
+  const shortcuts = visibleSections(me).filter((section) => section.label !== "Dashboard");
 
   return (
     <div className="flex flex-col gap-6">
@@ -23,13 +24,17 @@ export function HomePage() {
 
       {me.is_superadmin && (
         <Alert title="No organization on this account">
-          The superadmin creates organizations. To see team and role pages, sign in as an organization owner.
+          Create organizations and their owners under{" "}
+          <Link to="/platform/organizations" className="font-semibold underline">
+            Platform → Organizations
+          </Link>
+          . To manage users and roles, sign in as an organization owner.
         </Alert>
       )}
 
       {!me.is_superadmin && (
         <div className="grid gap-4 sm:grid-cols-3">
-          {can("user.view") && <StatCard label="Team members" value={users.data ?? "–"} icon={<Users size={16} />} />}
+          {can("user.view") && <StatCard label="Team members" value={users.data?.meta.totalItems ?? "–"} icon={<Users size={16} />} />}
           {can("role.view") && <StatCard label="Roles" value={roles.data?.length ?? "–"} icon={<ShieldCheck size={16} />} />}
           <StatCard label="Your permissions" value={me.permissions.length} icon={<KeyRound size={16} />} hint={me.role?.name} />
         </div>

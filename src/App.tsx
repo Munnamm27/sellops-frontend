@@ -6,7 +6,11 @@ import { sections } from "./layout/nav";
 import { ComponentShowcase } from "./pages/ComponentShowcase";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { MyOrganizationPage } from "./pages/MyOrganizationPage";
+import { OrganizationsPage } from "./pages/OrganizationsPage";
+import { PasswordPage } from "./pages/PasswordPage";
 import { RolesMatrixPage } from "./pages/RolesMatrixPage";
+import { UsersPage } from "./pages/UsersPage";
 
 /** Stands in for menu entries whose page is not built yet. */
 function Placeholder() {
@@ -36,7 +40,11 @@ export function App() {
         <Route path="/settings/components" element={<ComponentShowcase />} />
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="/team/users" element={<UsersPage />} />
           <Route path="/team/roles" element={<RolesMatrixPage />} />
+          <Route path="/platform/organizations" element={<OrganizationsPage />} />
+          <Route path="/settings/organization" element={<MyOrganizationPage />} />
+          <Route path="/settings/password" element={<PasswordPage />} />
           <Route path="*" element={<Placeholder />} />
         </Route>
       </Routes>

@@ -59,7 +59,7 @@ export function AppLayout() {
   return (
     <div className="flex min-h-dvh">
       <Sidebar
-        sections={visibleSections(me.permissions)}
+        sections={visibleSections(me)}
         collapsed={collapsed}
         onToggleCollapsed={toggleCollapsed}
         mobileOpen={mobileOpen}

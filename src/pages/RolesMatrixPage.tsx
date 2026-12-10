@@ -1,9 +1,11 @@
-import { Lock } from "lucide-react";
+import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { Fragment, useState } from "react";
 import { useOutletContext } from "react-router";
-import { Alert, Button, Card, Spinner } from "../components/ui";
+import { PageHeader } from "../components/PageHeader";
+import { AddRole, EditRole } from "../components/RoleDialogs";
+import { Alert, Button, Card, ConfirmDialog, IconButton, Spinner } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
-import { useGetPermissionsQuery, useGetRolesQuery, useSetRolePermissionsMutation, type Role } from "../features/roles/rolesApi";
+import { useDeleteRoleMutation, useGetPermissionsQuery, useGetRolesQuery, useSetRolePermissionsMutation, type Role } from "../features/roles/rolesApi";
 import { errorMessage } from "../services/errorMessage";
 
 export function RolesMatrixPage() {
@@ -15,6 +17,10 @@ export function RolesMatrixPage() {
   /** unsaved permission lists, only for roles that differ from the server */
   const [draft, setDraft] = useState<Record<string, string[]>>({});
   const [failure, setFailure] = useState("");
+  const [remove, { isLoading: removing }] = useDeleteRoleMutation();
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Role | null>(null);
 
   if (!allowed) return <Alert tone="warning">You do not have permission to view roles.</Alert>;
   const loadError = roles.error ?? permissions.error;
@@ -52,12 +58,31 @@ export function RolesMatrixPage() {
     }
   };
 
+  const confirmDelete = async () => {
+    const { uuid } = deleting!;
+    setFailure("");
+    try {
+      await remove(uuid).unwrap();
+      setDraft(({ [uuid]: _, ...rest }) => rest);
+    } catch (error) {
+      setFailure(errorMessage(error));
+    }
+    setDeleting(null);
+  };
+
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-light tracking-tight text-heading">Roles & permissions</h1>
-        <p className="mt-1 text-[13px] text-ink-secondary">Tick what each role is allowed to do, then save.</p>
-      </div>
+      <PageHeader
+        title="Roles & permissions"
+        description="Create roles, then tick what each one is allowed to do. Assign roles on the Users page."
+        action={
+          mine.has("role.create") && (
+            <Button variant="create" icon={<Plus size={15} />} onClick={() => setAdding(true)}>
+              New role
+            </Button>
+          )
+        }
+      />
 
       {failure && <Alert tone="danger">{failure}</Alert>}
 
@@ -89,6 +114,18 @@ export function RolesMatrixPage() {
                     <span className="inline-flex items-center gap-1.5">
                       {role.name}
                       {!editable(role) && <Lock size={12} className="text-muted" aria-label="Read only" />}
+                    </span>
+                    <span className="mt-1 flex h-8 justify-center gap-0.5">
+                      {editable(role) && (
+                        <IconButton label={`Rename ${role.name}`} onClick={() => setEditing(role.uuid)}>
+                          <Pencil size={13} />
+                        </IconButton>
+                      )}
+                      {mine.has("role.delete") && !role.is_system && role.permissions.every((code) => mine.has(code)) && (
+                        <IconButton label={`Delete ${role.name}`} tone="danger" onClick={() => setDeleting(role)}>
+                          <Trash2 size={13} />
+                        </IconButton>
+                      )}
                     </span>
                   </th>
                 ))}
@@ -141,6 +178,17 @@ export function RolesMatrixPage() {
           </table>
         </div>
       </Card>
+
+      {adding && <AddRole onClose={() => setAdding(false)} />}
+      {editing && <EditRole uuid={editing} onClose={() => setEditing(null)} />}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Delete role"
+        message={`Delete the ${deleting?.name} role? A role that still has users cannot be deleted.`}
+        loading={removing}
+        onConfirm={confirmDelete}
+        onClose={() => setDeleting(null)}
+      />
     </div>
   );
 }

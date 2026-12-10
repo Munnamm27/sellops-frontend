@@ -1,0 +1,13 @@
+import type { ReactNode } from "react";
+
+export function PageHeader({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-light tracking-tight text-heading">{title}</h1>
+        <p className="mt-1 text-[13px] text-ink-secondary">{description}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
