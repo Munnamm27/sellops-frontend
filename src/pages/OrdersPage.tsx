@@ -1,12 +1,38 @@
-import { Eye, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router";
-import { orderNumber, paymentStatuses, statuses, taka } from "../components/OrderDialogs";
+import {
+  orderNumber,
+  paymentStatuses,
+  shortDate,
+  statuses,
+  taka,
+} from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
-import { Alert, Badge, Button, Input, Pagination, Select, Table } from "../components/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Input,
+  Pagination,
+  Table,
+} from "../components/ui";
 import type { Me } from "../features/auth/authApi";
-import { useGetOrdersQuery, type Order, type OrderStatus } from "../features/orders/ordersApi";
+import {
+  useGetOrdersQuery,
+  type Order,
+  type OrderStatus,
+} from "../features/orders/ordersApi";
+import { cn } from "../lib/cn";
 import { errorMessage } from "../services/errorMessage";
+
+const tabs: Array<{ value: OrderStatus | ""; label: string }> = [
+  { value: "", label: "All" },
+  ...Object.entries(statuses).map(([value, s]) => ({
+    value: value as OrderStatus,
+    label: s.label,
+  })),
+];
 
 export function OrdersPage() {
   const me = useOutletContext<Me>();
@@ -20,7 +46,10 @@ export function OrdersPage() {
     { skip: !can("order.view") },
   );
 
-  if (!can("order.view")) return <Alert tone="warning">You do not have permission to view orders.</Alert>;
+  if (!can("order.view"))
+    return (
+      <Alert tone="warning">You do not have permission to view orders.</Alert>
+    );
 
   return (
     <div className="flex flex-col gap-6">
@@ -31,37 +60,63 @@ export function OrdersPage() {
           // picking items needs the product list
           can("order.create") &&
           can("product.view") && (
-            <Button variant="create" icon={<Plus size={15} />} onClick={() => navigate("/orders/new")}>
+            <Button
+              variant="create"
+              icon={<Plus size={15} />}
+              onClick={() => navigate("/orders/new")}
+            >
               New order
             </Button>
           )
         }
       />
 
-      <form
-        role="search"
-        className="flex flex-wrap items-end gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSearch(String(new FormData(event.currentTarget).get("search")).trim());
-          setPage(1);
-        }}
-      >
-        <Input label="Search" name="search" type="search" placeholder="Name, phone or order number" maxLength={100} />
-        <Button type="submit" variant="outline" icon={<Search size={14} />}>
-          Search
-        </Button>
-        <Select
-          label="Status"
-          value={status}
-          placeholder="All"
-          onChange={(event) => {
-            setStatus(event.target.value as OrderStatus | "");
+      <div className="flex flex-col gap-3 border-b border-line md:flex-row md:items-end md:justify-between">
+        <nav
+          aria-label="Filter by status"
+          className="-mb-px flex gap-1 overflow-x-auto"
+        >
+          {tabs.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              aria-pressed={status === tab.value}
+              onClick={() => {
+                setStatus(tab.value);
+                setPage(1);
+              }}
+              className={cn(
+                "whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1 text-[13px] font-medium transition",
+                status === tab.value
+                  ? "border-accent text-heading"
+                  : "border-transparent text-ink-secondary hover:text-ink",
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+        <form
+          role="search"
+          className="pb-2.5 md:w-72"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSearch(
+              String(new FormData(event.currentTarget).get("search")).trim(),
+            );
             setPage(1);
           }}
-          options={Object.entries(statuses).map(([value, s]) => ({ value, label: s.label }))}
-        />
-      </form>
+        >
+          <Input
+            aria-label="Search orders"
+            name="search"
+            type="search"
+            placeholder="Search name, phone or order number"
+            icon={<Search size={14} />}
+            maxLength={100}
+          />
+        </form>
+      </div>
 
       {orders.error ? (
         <Alert tone="danger">{errorMessage(orders.error)}</Alert>
@@ -76,10 +131,16 @@ export function OrdersPage() {
               header: "Order",
               cell: (order) => (
                 <span>
-                  <Link to={`/orders/${order.uuid}`} className="font-medium text-brand-dark hover:underline">
+                  <Link
+                    to={`/orders/${order.uuid}`}
+                    aria-label={`Open order ${orderNumber(order)}`}
+                    className="font-mono text-[12px] font-medium text-heading hover:text-brand-dark hover:underline"
+                  >
                     {orderNumber(order)}
                   </Link>
-                  <span className="block text-xs text-ink-secondary">{new Date(order.created_at).toLocaleDateString()}</span>
+                  <span className="block text-xs text-ink-secondary">
+                    {shortDate(order.created_at)}
+                  </span>
                 </span>
               ),
             },
@@ -87,20 +148,58 @@ export function OrdersPage() {
               header: "Customer",
               cell: (order) => (
                 <span>
-                  {order.customer_name}
-                  <span className="block text-xs text-ink-secondary">{order.customer_phone}</span>
+                  <span className="font-medium text-ink">
+                    {order.customer_name}
+                  </span>
+                  <span className="block text-xs text-ink-secondary">
+                    {order.customer_phone}
+                  </span>
                 </span>
               ),
             },
-            { header: "Deliver to", cell: (order) => `${order.thana}, ${order.district}` },
-            { header: "Items", numeric: true, cell: (order) => order.items.reduce((sum, item) => sum + item.quantity, 0) },
-            { header: "Total", numeric: true, cell: (order) => taka(order.total) },
+            {
+              header: "Deliver to",
+              cell: (order) => (
+                <span>
+                  {order.district}
+                  <span className="block text-xs text-ink-secondary">
+                    {order.thana}
+                  </span>
+                </span>
+              ),
+            },
+            {
+              header: "Total",
+              numeric: true,
+              cell: (order) => {
+                const count = order.items.reduce(
+                  (sum, item) => sum + item.quantity,
+                  0,
+                );
+                return (
+                  <span>
+                    <span className="font-medium text-ink">
+                      {taka(order.total)}
+                    </span>
+                    <span className="block text-xs text-ink-secondary">
+                      {count} {count === 1 ? "item" : "items"}
+                    </span>
+                  </span>
+                );
+              },
+            },
             {
               header: "Payment",
               cell: (order) => (
-                <span>
-                  <Badge tone={paymentStatuses[order.payment_status].tone}>{paymentStatuses[order.payment_status].label}</Badge>
-                  {Number(order.pending) > 0 && <span className="mt-0.5 block text-xs text-ink-secondary">Needs approval</span>}
+                <span className="flex flex-col items-start gap-1">
+                  <Badge tone={paymentStatuses[order.payment_status].tone}>
+                    {paymentStatuses[order.payment_status].label}
+                  </Badge>
+                  {Number(order.pending) > 0 && (
+                    <span className="text-xs text-accent-ink">
+                      Needs approval
+                    </span>
+                  )}
                 </span>
               ),
             },
@@ -113,24 +212,25 @@ export function OrdersPage() {
               ),
             },
             {
-              header: "Actions",
+              header: "",
               numeric: true,
               cell: (order) => (
                 <Link
                   to={`/orders/${order.uuid}`}
-                  aria-label={`Open order ${orderNumber(order)}`}
-                  title={`Open order ${orderNumber(order)}`}
-                  className="inline-flex size-8 items-center justify-center rounded-lg text-ink-secondary transition hover:bg-hover hover:text-ink"
+                  tabIndex={-1}
+                  aria-hidden
+                  className="inline-flex text-muted hover:text-ink"
                 >
-                  <Eye size={15} />
+                  <ChevronRight size={16} />
                 </Link>
               ),
             },
           ]}
         />
       )}
-      {orders.data && orders.data.meta.totalPages > 1 && <Pagination meta={orders.data.meta} onPageChange={setPage} />}
-
+      {orders.data && orders.data.meta.totalPages > 1 && (
+        <Pagination meta={orders.data.meta} onPageChange={setPage} />
+      )}
     </div>
   );
 }
