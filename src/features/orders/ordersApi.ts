@@ -49,8 +49,8 @@ export const ordersApi = baseApi.injectEndpoints({
       query: (body) => ({ url: "/orders", method: "POST", body }),
       invalidatesTags: ["Order", "Stock", "Product"],
     }),
-    setOrderStatus: build.mutation<Order, { uuid: string; status: OrderStatus }>({
-      query: ({ uuid, status }) => ({ url: `/orders/${uuid}/status`, method: "PATCH", body: { status } }),
+    setOrderStatus: build.mutation<Order, { uuid: string; action: string }>({
+      query: ({ uuid, action }) => ({ url: `/orders/${uuid}/${action}`, method: "POST" }),
       invalidatesTags: ["Order", "Stock", "Product"],
     }),
     getDeliveryCharges: build.query<DeliveryCharges, void>({

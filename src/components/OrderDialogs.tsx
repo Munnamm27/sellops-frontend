@@ -7,12 +7,19 @@ import { errorMessage } from "../services/errorMessage";
 import { FormModal } from "./FormModal";
 import { Alert, IconButton, Input, Select, Textarea, type BadgeTone } from "./ui";
 
-export const statuses: Record<OrderStatus, { label: string; action: string; tone: BadgeTone }> = {
-  placed: { label: "Placed", action: "Mark placed", tone: "info" },
-  confirmed: { label: "Confirmed", action: "Confirm order", tone: "purple" },
-  send_to_delivery: { label: "Sent to delivery", action: "Send to delivery", tone: "warning" },
-  delivered: { label: "Delivered", action: "Mark delivered", tone: "success" },
-  cancelled: { label: "Cancelled", action: "Cancel order", tone: "danger" },
+/** `step` is how an order gets into this status: the button, its endpoint and the permission it needs. */
+type StatusInfo = { label: string; tone: BadgeTone; step?: { button: string; endpoint: string; permission: string } };
+
+export const statuses: Record<OrderStatus, StatusInfo> = {
+  placed: { label: "Placed", tone: "info" },
+  confirmed: { label: "Confirmed", tone: "purple", step: { button: "Confirm order", endpoint: "confirm", permission: "order.confirm" } },
+  send_to_delivery: {
+    label: "Sent to delivery",
+    tone: "warning",
+    step: { button: "Send to delivery", endpoint: "send-to-delivery", permission: "order.send_to_delivery" },
+  },
+  delivered: { label: "Delivered", tone: "success", step: { button: "Mark delivered", endpoint: "deliver", permission: "order.deliver" } },
+  cancelled: { label: "Cancelled", tone: "danger", step: { button: "Cancel order", endpoint: "cancel", permission: "order.cancel" } },
 };
 
 export const taka = (amount: string | number) =>

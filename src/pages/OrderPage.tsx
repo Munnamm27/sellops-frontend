@@ -38,6 +38,12 @@ function OrderView({ uuid }: { uuid: string }) {
     );
   }
 
+  // only the moves this order allows and this user may make
+  const steps = order.next_statuses.flatMap((next) => {
+    const step = statuses[next].step;
+    return step && me.permissions.includes(step.permission) ? [{ next, ...step }] : [];
+  });
+
   return (
     <div className="flex flex-col gap-6">
       {back}
@@ -52,12 +58,12 @@ function OrderView({ uuid }: { uuid: string }) {
       />
 
       {change.error && <Alert tone="danger">{errorMessage(change.error)}</Alert>}
-      {confirmingCancel && order.next_statuses.includes("cancelled") && (
+      {confirmingCancel && steps.some((step) => step.next === "cancelled") && (
         <Alert tone="warning">Cancel this order? Its items go back into available stock. This cannot be undone.</Alert>
       )}
-      {me.permissions.includes("order.update") && order.next_statuses.length > 0 && (
+      {steps.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {order.next_statuses.map((next) => (
+          {steps.map(({ next, button, endpoint }) => (
             <Button
               key={next}
               variant={next === "cancelled" ? (confirmingCancel ? "danger" : "outline") : "primary"}
@@ -65,10 +71,10 @@ function OrderView({ uuid }: { uuid: string }) {
               onClick={() => {
                 if (next === "cancelled" && !confirmingCancel) return setConfirmingCancel(true);
                 setConfirmingCancel(false);
-                setStatus({ uuid: order.uuid, status: next });
+                setStatus({ uuid: order.uuid, action: endpoint });
               }}
             >
-              {next === "cancelled" && confirmingCancel ? "Yes, cancel it" : statuses[next].action}
+              {next === "cancelled" && confirmingCancel ? "Yes, cancel it" : button}
             </Button>
           ))}
         </div>
