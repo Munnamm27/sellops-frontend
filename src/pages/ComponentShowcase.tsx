@@ -38,7 +38,8 @@ export function ComponentShowcase() {
 
       <Card title="Buttons">
         <div className="flex flex-wrap items-center gap-3">
-          <Button icon={<Plus size={15} />}>New order</Button>
+          <Button variant="create" icon={<Plus size={15} />}>New order</Button>
+          <Button>Primary</Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="outline">Outline</Button>
           <Button variant="ghost">Ghost</Button>
@@ -123,7 +124,7 @@ export function ComponentShowcase() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Empty state">
-          <EmptyState title="No products yet" description="Add your first product to start taking orders." action={<Button size="sm">Add product</Button>} />
+          <EmptyState title="No products yet" description="Add your first product to start taking orders." action={<Button variant="create" size="sm" icon={<Plus size={14} />}>Add product</Button>} />
         </Card>
         <Card title="Loading">
           <div className="flex flex-col gap-3">
@@ -141,7 +142,7 @@ export function ComponentShowcase() {
         footer={
           <>
             <Button variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button onClick={() => setModalOpen(false)}>Add user</Button>
+            <Button variant="create" onClick={() => setModalOpen(false)}>Add user</Button>
           </>
         }
       >

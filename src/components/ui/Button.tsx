@@ -5,6 +5,8 @@ import { Spinner } from "./Spinner";
 // dark text on orange: white would not be readable enough
 const variants = {
   primary: "bg-accent text-navy-deep hover:bg-[#f59b1f] active:bg-accent-dark active:text-white",
+  // for creating things: New order, Add product, Add user
+  create: "bg-[#157a4e] text-white hover:bg-success active:bg-[#136b44]",
   secondary: "bg-navy text-white hover:brightness-125 active:bg-navy-deep",
   outline: "border border-line-strong bg-card text-ink hover:border-brand hover:text-brand-dark",
   ghost: "text-ink-secondary hover:bg-brand-tint hover:text-brand-dark",
