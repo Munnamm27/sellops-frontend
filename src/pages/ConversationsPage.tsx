@@ -1,6 +1,6 @@
 import { ArrowLeft, MessagesSquare, Search } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext } from "react-router";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Avatar, Badge, Button, Card, EmptyState, Input, Spinner } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
@@ -11,6 +11,7 @@ import {
   type Conversation,
   type Usage,
 } from "../features/conversations/conversationsApi";
+import { Scorecard } from "../features/conversations/Scorecard";
 import { cn } from "../lib/cn";
 import { errorMessage } from "../services/errorMessage";
 
@@ -55,7 +56,7 @@ function ConversationRow({ conversation, active, onOpen }: { conversation: Conve
         aria-current={active || undefined}
         className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-hover", active && "bg-hover")}
       >
-        <Avatar name={customerName(conversation)} />
+        <Avatar name={conversation.customer_name || "Customer"} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className="truncate text-[13px] font-medium text-heading">{customerName(conversation)}</span>
@@ -97,6 +98,13 @@ function Bubble({ message }: { message: ChatMessage }) {
         <div className={cn("mt-1 flex flex-wrap items-center gap-1.5", bot && "justify-end")}>
           <span className="text-[11px] text-ink-secondary">{time(message.created_at)}</span>
           {!bot && message.intent && <Badge tone="info">{message.intent}</Badge>}
+          {message.order_uuid && (
+            <Link to={`/orders/${message.order_uuid}`} className="rounded-md focus-visible:outline-2">
+              <Badge tone="success" dot>
+                Order placed
+              </Badge>
+            </Link>
+          )}
         </div>
         {used && <UsageLine usage={message} className={bot ? "text-right" : undefined} />}
       </div>
@@ -107,13 +115,14 @@ function Bubble({ message }: { message: ChatMessage }) {
 function Thread({ conversation, onBack }: { conversation: Conversation; onBack: () => void }) {
   const [limit, setLimit] = useState(PAGE);
   const messages = useGetMessagesQuery({ uuid: conversation.uuid, limit }, { pollingInterval: REFRESH_MS });
-  const bottom = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
   const chat = [...(messages.data?.items ?? [])].reverse();
   const newest = chat.at(-1)?.uuid;
 
   // jump to the end when a chat opens or a new message arrives, not when older ones load
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
+    // scroll the message list only; scrollIntoView would also scroll the page past the scorecard
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [conversation.uuid, newest]);
 
   return (
@@ -122,7 +131,7 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack: 
         <button type="button" onClick={onBack} aria-label="Back to chats" className="rounded-lg p-1 text-ink-secondary hover:bg-hover md:hidden">
           <ArrowLeft size={18} />
         </button>
-        <Avatar name={customerName(conversation)} />
+        <Avatar name={conversation.customer_name || "Customer"} />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 truncate text-[13px] font-semibold text-heading">
             {customerName(conversation)}
@@ -139,7 +148,7 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack: 
         </div>
       </header>
 
-      <div role="log" aria-label="Messages" className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      <div ref={log} role="log" aria-label="Messages" className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {messages.error && <Alert tone="danger">{errorMessage(messages.error)}</Alert>}
         {messages.isLoading && <Spinner />}
         {messages.data && messages.data.meta.totalPages > 1 && (
@@ -157,7 +166,6 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack: 
             <Bubble message={message} />
           </Fragment>
         ))}
-        <div ref={bottom} />
       </div>
     </section>
   );
@@ -177,6 +185,7 @@ export function ConversationsPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Conversations" description="Every chat the AI agent has had with your customers, with what each reply cost." />
+      <Scorecard />
       {list.error && <Alert tone="danger">{errorMessage(list.error)}</Alert>}
 
       <Card className="flex h-[calc(100dvh-13rem)] min-h-[28rem] overflow-hidden !p-0">

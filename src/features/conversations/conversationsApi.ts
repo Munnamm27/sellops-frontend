@@ -20,8 +20,12 @@ export type ChatMessage = Usage & {
   image_url: string | null;
   intent: string | null;
   model: string | null;
+  /** set on the reply that placed an order */
+  order_uuid: string | null;
   created_at: string;
 };
+
+export type ConversationStats = { conversations: number; converted: number; orders: number };
 
 type Page<T> = { items: T[]; meta: { totalItems: number; totalPages: number; currentPage: number } };
 
@@ -36,7 +40,12 @@ export const conversationsApi = baseApi.injectEndpoints({
       query: ({ uuid, limit }) => ({ url: `/conversations/${uuid}/messages`, params: { limit } }),
       providesTags: ["Conversation"],
     }),
+    // date_from included, date_to not; ISO times with a zone
+    getConversationStats: build.query<ConversationStats, { date_from: string; date_to: string }>({
+      query: (params) => ({ url: "/conversations/stats", params }),
+      providesTags: ["Conversation"],
+    }),
   }),
 });
 
-export const { useGetConversationsQuery, useGetMessagesQuery } = conversationsApi;
+export const { useGetConversationsQuery, useGetMessagesQuery, useGetConversationStatsQuery } = conversationsApi;
