@@ -14,7 +14,7 @@ export function Input({ label, hint, error, icon, id, className, ...props }: Pro
               {icon}
             </span>
           )}
-          <input {...props} {...control} className={cn(controlClass, "h-9", Boolean(icon) && "pl-9", className)} />
+          <input {...props} {...control} className={cn(controlClass, "h-8", Boolean(icon) && "pl-9", className)} />
         </div>
       )}
     </Field>

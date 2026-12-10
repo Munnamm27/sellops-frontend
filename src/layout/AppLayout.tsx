@@ -57,7 +57,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh bg-surface">
       <Sidebar
         sections={visibleSections(me)}
         collapsed={collapsed}
@@ -65,25 +65,29 @@ export function AppLayout() {
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-card px-4">
+      {/* on large screens the page sits on a raised panel inside the grey frame */}
+      <div className="flex min-w-0 flex-1 flex-col bg-card lg:my-2 lg:mr-2 lg:h-[calc(100dvh-1rem)] lg:overflow-y-auto lg:rounded-xl lg:border lg:border-line lg:shadow-card">
+        <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-3 border-b border-line bg-card/85 px-4 backdrop-blur md:px-6">
           <IconButton label="Open menu" onClick={() => setMobileOpen(true)} className="lg:hidden">
             <Menu size={18} />
           </IconButton>
-          <span className="truncate text-[13px] font-semibold text-heading">{me.organization?.name ?? "SellOps platform"}</span>
-          <div className="ml-auto flex items-center gap-3">
+          <span className="truncate text-[13px] font-medium text-ink-secondary">{me.organization?.name ?? "SellOps platform"}</span>
+          <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
-            <Avatar name={me.name} />
-            <div className="hidden leading-tight sm:block">
-              <p className="text-[13px] font-medium text-ink">{me.name}</p>
-              <p className="text-xs text-ink-secondary">{me.role?.name ?? "Superadmin"}</p>
+            <span className="mx-1 h-4 w-px bg-line" aria-hidden />
+            <div className="flex items-center gap-2 pl-1">
+              <Avatar name={me.name} size="sm" />
+              <div className="hidden leading-tight sm:block">
+                <p className="text-xs font-medium text-ink">{me.name}</p>
+                <p className="text-[11px] text-ink-secondary">{me.role?.name ?? "Superadmin"}</p>
+              </div>
             </div>
-            <IconButton label="Sign out" onClick={signOut}>
-              <LogOut size={16} />
+            <IconButton label="Sign out" onClick={signOut} className="ml-1">
+              <LogOut size={15} />
             </IconButton>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
           <Outlet context={me} />
         </main>
       </div>

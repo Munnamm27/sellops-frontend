@@ -16,7 +16,7 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-light tracking-tight text-heading">Welcome, {me.name.split(" ")[0]}</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight text-heading">Welcome, {me.name.split(" ")[0]}</h1>
         <p className="mt-1 text-[13px] text-ink-secondary">
           {me.organization ? `You are signed in to ${me.organization.name}.` : "You are signed in as the platform superadmin."}
         </p>
@@ -46,9 +46,9 @@ export function HomePage() {
             <li key={label}>
               <Link
                 to={items[0].to}
-                className="flex items-center gap-3 rounded-lg border border-line p-3 transition hover:border-brand hover:bg-brand-tint/50"
+                className="flex items-center gap-3 rounded-lg border border-line p-3 transition hover:border-line-strong hover:bg-hover/60"
               >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand" aria-hidden>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-card text-ink-secondary shadow-card" aria-hidden>
                   <Icon size={18} />
                 </span>
                 <span className="min-w-0 flex-1">

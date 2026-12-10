@@ -16,7 +16,7 @@ export function IconButton({ label, tone = "default", className, type = "button"
       className={cn(
         "inline-flex size-8 items-center justify-center rounded-lg text-ink-secondary transition",
         "disabled:pointer-events-none disabled:opacity-40",
-        tone === "danger" ? "hover:bg-danger-tint hover:text-danger-dark" : "hover:bg-brand-tint hover:text-brand-dark",
+        tone === "danger" ? "hover:bg-danger-tint hover:text-danger-dark" : "hover:bg-hover hover:text-ink",
         className,
       )}
       {...props}

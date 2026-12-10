@@ -31,14 +31,14 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between bg-linear-to-br from-navy to-navy-deep p-12 text-white lg:flex">
+      <aside className="hidden flex-col justify-between m-2 rounded-2xl bg-navy-deep p-12 text-white lg:flex">
         <Logo onDark />
         <div>
-          <h2 className="max-w-md text-4xl font-light leading-tight tracking-tight">Inventory, orders and delivery in one place.</h2>
+          <h2 className="max-w-md text-4xl font-semibold leading-[1.15] tracking-[-0.03em]">Inventory, orders and delivery in one place.</h2>
           <ul className="mt-8 space-y-4">
             {highlights.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-sm text-white/80">
-                <span className="flex size-9 items-center justify-center rounded-lg bg-white/10" aria-hidden>
+                <span className="flex size-9 items-center justify-center rounded-lg bg-white/8 ring-1 ring-white/10" aria-hidden>
                   <Icon size={18} />
                 </span>
                 {text}
@@ -57,7 +57,7 @@ export function LoginPage() {
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          <h1 className="text-2xl font-light tracking-tight text-heading">Sign in</h1>
+          <h1 className="text-[22px] font-semibold tracking-tight text-heading">Sign in</h1>
           <p className="mt-1 text-[13px] text-ink-secondary">Use your email or phone number.</p>
 
           <form onSubmit={submit} className="mt-6 flex flex-col gap-4">

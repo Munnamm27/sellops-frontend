@@ -12,7 +12,7 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md"
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full border border-brand-border bg-brand-tint font-semibold text-brand-dark",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-navy font-semibold text-white",
         size === "sm" ? "size-6 text-[10px]" : "size-8 text-xs",
       )}
     >

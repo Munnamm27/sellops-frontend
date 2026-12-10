@@ -3,20 +3,21 @@ import { cn } from "../../lib/cn";
 import { Spinner } from "./Spinner";
 
 // dark text on orange: white would not be readable enough
+const primary = "bg-accent text-navy-deep shadow-card hover:bg-accent-hover active:bg-accent-dark active:text-white";
 const variants = {
-  primary: "bg-accent text-navy-deep hover:bg-[#f59b1f] active:bg-accent-dark active:text-white",
-  // for creating things: New order, Add product, Add user
-  create: "bg-[#157a4e] text-white hover:bg-success active:bg-[#136b44]",
-  secondary: "bg-navy text-white hover:brightness-125 active:bg-navy-deep",
-  outline: "border border-line-strong bg-card text-ink hover:border-brand hover:text-brand-dark",
-  ghost: "text-ink-secondary hover:bg-brand-tint hover:text-brand-dark",
-  danger: "bg-danger text-white hover:brightness-90",
+  primary,
+  // for creating things: New order, Add product, Add user. Same look: one accent color only.
+  create: primary,
+  secondary: "bg-heading text-card hover:opacity-90",
+  outline: "border border-line-strong bg-card text-ink shadow-card hover:bg-hover",
+  ghost: "text-ink-secondary hover:bg-hover hover:text-ink",
+  danger: "bg-danger text-white shadow-card hover:brightness-95",
 };
 
 const sizes = {
-  sm: "h-8 px-3 text-xs gap-1.5",
-  md: "h-9 px-4 text-[13px] gap-2",
-  lg: "h-11 px-6 text-sm gap-2",
+  sm: "h-7 px-2.5 text-xs gap-1.5",
+  md: "h-8 px-3.5 text-[13px] gap-1.5",
+  lg: "h-10 px-5 text-sm gap-2",
 };
 
 export type ButtonProps = ComponentProps<"button"> & {
@@ -43,7 +44,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium transition",
+        "inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition",
         "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         sizes[size],

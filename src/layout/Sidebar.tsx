@@ -14,7 +14,7 @@ type Props = {
   onCloseMobile: () => void;
 };
 
-const rowClass = "flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-[13px] font-medium transition";
+const rowClass = "flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-[13px] font-medium transition";
 
 export function Sidebar({ sections, collapsed, onToggleCollapsed, mobileOpen, onCloseMobile }: Props) {
   const { pathname } = useLocation();
@@ -30,16 +30,16 @@ export function Sidebar({ sections, collapsed, onToggleCollapsed, mobileOpen, on
 
   return (
     <>
-      {mobileOpen && <div className="fixed inset-0 z-20 bg-navy-deep/40 lg:hidden" onClick={onCloseMobile} aria-hidden />}
+      {mobileOpen && <div className="fixed inset-0 z-20 bg-black/30 lg:hidden" onClick={onCloseMobile} aria-hidden />}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-line bg-card transition-[width,translate,visibility] duration-200",
+          "fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r border-line bg-surface transition-[width,translate,visibility] duration-200 lg:border-r-0",
           "lg:visible lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "invisible -translate-x-full",
           narrow && "lg:w-16",
         )}
       >
-        <div className={cn("flex h-14 shrink-0 items-center border-b border-line px-3", narrow ? "justify-center" : "justify-between")}>
+        <div className={cn("flex h-14 shrink-0 items-center px-3", narrow ? "justify-center" : "justify-between")}>
           {!narrow && <Logo />}
           <IconButton label={narrow ? "Expand sidebar" : "Collapse sidebar"} onClick={onToggleCollapsed} className="max-lg:hidden">
             {narrow ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
@@ -49,7 +49,7 @@ export function Sidebar({ sections, collapsed, onToggleCollapsed, mobileOpen, on
           </IconButton>
         </div>
 
-        <nav aria-label="Main" className="flex-1 space-y-1 overflow-y-auto p-3">
+        <nav aria-label="Main" className="flex-1 space-y-0.5 overflow-y-auto px-2.5 pb-3">
           {sections.map(({ label, icon: Icon, items }) => {
             const active = label === activeLabel;
             const isOpen = !narrow && (open[label] ?? active);
@@ -64,11 +64,11 @@ export function Sidebar({ sections, collapsed, onToggleCollapsed, mobileOpen, on
                   className={cn(
                     rowClass,
                     narrow && "justify-center px-0",
-                    active ? "text-brand-dark" : "text-ink-secondary hover:bg-brand-tint hover:text-brand-dark",
-                    active && narrow && "bg-brand-tint",
+                    active ? "text-heading" : "text-ink-secondary hover:bg-hover hover:text-ink",
+                    active && narrow && "bg-card shadow-card ring-1 ring-line",
                   )}
                 >
-                  <Icon size={17} className="shrink-0" aria-hidden />
+                  <Icon size={16} strokeWidth={1.75} className="shrink-0" aria-hidden />
                   {!narrow && (
                     <>
                       <span className="flex-1 text-left">{label}</span>
@@ -77,7 +77,7 @@ export function Sidebar({ sections, collapsed, onToggleCollapsed, mobileOpen, on
                   )}
                 </button>
                 {isOpen && (
-                  <ul className="my-1 ml-[18px] space-y-0.5 border-l border-line pl-3">
+                  <ul className="mb-1.5 ml-[15px] mt-0.5 space-y-px border-l border-line-strong pl-2.5">
                     {items.map((item) => (
                       <li key={item.to}>
                         <NavLink
@@ -87,8 +87,8 @@ export function Sidebar({ sections, collapsed, onToggleCollapsed, mobileOpen, on
                           className={({ isActive }) =>
                             cn(
                               rowClass,
-                              "h-8 font-normal",
-                              isActive ? "bg-brand-tint font-medium text-brand-dark" : "text-ink-secondary hover:bg-brand-tint hover:text-brand-dark",
+                              "h-7 font-normal",
+                              isActive ? "bg-card font-medium text-heading shadow-card ring-1 ring-line" : "text-ink-secondary hover:bg-hover hover:text-ink",
                             )
                           }
                         >

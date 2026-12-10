@@ -120,7 +120,7 @@ export function OrdersPage() {
                   to={`/orders/${order.uuid}`}
                   aria-label={`Open order ${orderNumber(order)}`}
                   title={`Open order ${orderNumber(order)}`}
-                  className="inline-flex size-8 items-center justify-center rounded-lg text-ink-secondary transition hover:bg-brand-tint hover:text-brand-dark"
+                  className="inline-flex size-8 items-center justify-center rounded-lg text-ink-secondary transition hover:bg-hover hover:text-ink"
                 >
                   <Eye size={15} />
                 </Link>

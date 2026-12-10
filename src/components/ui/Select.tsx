@@ -12,7 +12,7 @@ export function Select({ label, hint, error, id, options, placeholder, className
   return (
     <Field label={label} hint={hint} error={error} id={id}>
       {(control) => (
-        <select {...props} {...control} className={cn(controlClass, "h-9", className)}>
+        <select {...props} {...control} className={cn(controlClass, "h-8", className)}>
           {placeholder && <option value="">{placeholder}</option>}
           {options.map((option) => (
             <option key={option.value} value={option.value}>

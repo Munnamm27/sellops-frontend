@@ -24,18 +24,18 @@ export function Table<Row>({ columns, rows, rowKey, loading, emptyTitle = "Nothi
   const align = (column: Column<Row>) => (column.numeric ? "text-right tabular-nums" : "text-left");
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-line">
+    <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-card">
       <table className="w-full text-[13px]" aria-busy={loading}>
-        <thead className="bg-surface text-xs text-ink-secondary">
+        <thead className="border-b border-line text-xs text-ink-secondary">
           <tr>
             {columns.map((column) => (
-              <th key={column.header} scope="col" className={cn("whitespace-nowrap px-4 py-2.5 font-medium", align(column))}>
+              <th key={column.header} scope="col" className={cn("whitespace-nowrap px-4 py-2 font-medium", align(column))}>
                 {column.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line bg-card">
+        <tbody className="divide-y divide-line">
           {loading
             ? Array.from({ length: 4 }, (_, index) => (
                 <tr key={index}>
@@ -47,9 +47,9 @@ export function Table<Row>({ columns, rows, rowKey, loading, emptyTitle = "Nothi
                 </tr>
               ))
             : rows.map((row) => (
-                <tr key={rowKey(row)} className="transition hover:bg-brand-tint/50">
+                <tr key={rowKey(row)} className="transition hover:bg-hover/60">
                   {columns.map((column) => (
-                    <td key={column.header} className={cn("px-4 py-3", align(column))}>
+                    <td key={column.header} className={cn("px-4 py-2.5", align(column))}>
                       {column.cell(row)}
                     </td>
                   ))}

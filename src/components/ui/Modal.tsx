@@ -29,11 +29,11 @@ export function Modal({ open, onClose, title, footer, children }: Props) {
       onClose={onClose}
       // a click on the dialog element itself is a click on the backdrop
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-card p-0 text-ink shadow-float backdrop:bg-navy-deep/40"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl bg-card p-0 text-ink shadow-float backdrop:bg-black/30 backdrop:backdrop-blur-[2px]"
     >
       {open && (
-        <div className="p-5">
-          <header className="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <header className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
             <h2 id={titleId} className="text-[15px] font-semibold text-heading">
               {title}
             </h2>
@@ -41,8 +41,8 @@ export function Modal({ open, onClose, title, footer, children }: Props) {
               <X size={16} />
             </IconButton>
           </header>
-          <div>{children}</div>
-          {footer && <footer className="mt-6 flex justify-end gap-2">{footer}</footer>}
+          <div className="px-5 pb-5 pt-3">{children}</div>
+          {footer && <footer className="flex justify-end gap-2 rounded-b-2xl border-t border-line bg-surface/60 px-5 py-3">{footer}</footer>}
         </div>
       )}
     </dialog>

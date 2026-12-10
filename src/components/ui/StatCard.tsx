@@ -6,12 +6,12 @@ export function StatCard({ label, value, icon, hint }: { label: string; value: R
       <div className="flex items-center justify-between text-ink-secondary">
         <span className="text-xs font-medium">{label}</span>
         {icon && (
-          <span className="flex size-8 items-center justify-center rounded-lg bg-brand-tint text-brand" aria-hidden>
+          <span className="flex size-8 items-center justify-center rounded-lg bg-hover text-ink-secondary" aria-hidden>
             {icon}
           </span>
         )}
       </div>
-      <div className="mt-2 text-2xl font-light tracking-tight text-heading tabular-nums">{value}</div>
+      <div className="mt-3 text-2xl font-semibold tracking-tight text-heading tabular-nums">{value}</div>
       {hint && <div className="mt-1 text-xs text-ink-secondary">{hint}</div>}
     </div>
   );
