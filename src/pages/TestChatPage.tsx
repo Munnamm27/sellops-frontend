@@ -1,15 +1,16 @@
-import { Bot, RotateCcw, Send } from "lucide-react";
+import { Bot, ImagePlus, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useOutletContext } from "react-router";
 import { PageHeader } from "../components/PageHeader";
-import { Alert, Badge, Button, Card, EmptyState, Select, Spinner, Textarea } from "../components/ui";
+import { Alert, Badge, Button, Card, EmptyState, IconButton, Select, Spinner, Textarea } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
 import { askBot, type BotDebug } from "../features/bot/botApi";
+import { useUploadChatPhotoMutation } from "../features/conversations/conversationsApi";
 import { useGetFacebookPagesQuery } from "../features/facebookPages/facebookPagesApi";
 import { cn } from "../lib/cn";
 import { errorMessage } from "../services/errorMessage";
 
-type Line = { id: number; from: "customer" | "bot" | "silent"; text: string; debug?: BotDebug | null };
+type Line = { id: number; from: "customer" | "bot" | "silent"; text: string; image?: string; debug?: BotDebug | null };
 
 const newCustomer = () => `test-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -48,6 +49,10 @@ export function TestChatPage() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  // the photo the "customer" is about to send, and a local preview of it
+  const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
+  const [uploadPhoto] = useUploadChatPhotoMutation();
+  const picker = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const page = pageId || pages.data?.[0]?.page_id || "";
 
@@ -63,17 +68,22 @@ export function TestChatPage() {
   async function send(event?: FormEvent) {
     event?.preventDefault();
     const text = draft.trim();
-    if (!text || !page || sending) return;
-    add({ from: "customer", text });
+    if ((!text && !photo) || !page || sending) return;
+    const sent = photo;
+    add({ from: "customer", text, image: sent?.preview });
     setDraft("");
+    setPhoto(null);
     setFailure(null);
     setSending(true);
     try {
-      const answer = await askBot(page, customer, text);
+      // the AI downloads the photo from storage, the way it downloads a Messenger photo from Facebook
+      const imageUrl = sent ? (await uploadPhoto(sent.file).unwrap()).image_url : undefined;
+      const answer = await askBot(page, customer, text, imageUrl);
       if (answer.replies.length === 0) add({ from: "silent", text: "No reply: a person has this chat.", debug: answer.debug });
       answer.replies.forEach((reply, i) => add({ from: "bot", text: reply, debug: i === answer.replies.length - 1 ? answer.debug : null }));
+      answer.photos.forEach((url) => add({ from: "bot", text: "", image: url }));
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "Something went wrong.");
+      setFailure(error instanceof Error ? error.message : errorMessage(error));
     } finally {
       setSending(false);
     }
@@ -91,7 +101,13 @@ export function TestChatPage() {
     setPageId(nextPage);
     setCustomer(newCustomer());
     setLines([]);
+    setPhoto(null);
     setFailure(null);
+  }
+
+  function pick(file: File | undefined) {
+    if (file) setPhoto({ file, preview: URL.createObjectURL(file) });
+    if (picker.current) picker.current.value = ""; // picking the same file again still fires onChange
   }
 
   return (
@@ -140,17 +156,29 @@ export function TestChatPage() {
             )}
             {lines.map((line) => (
               <div key={line.id} className={cn("flex", line.from === "customer" ? "justify-end" : "justify-start")}>
-                <div className="max-w-[80%]">
-                  <div
-                    className={cn(
-                      "whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-relaxed",
-                      line.from === "customer" && "rounded-br-md bg-brand text-white",
-                      line.from === "bot" && "rounded-bl-md border border-line bg-hover text-ink",
-                      line.from === "silent" && "border border-dashed border-line-strong text-ink-secondary italic",
-                    )}
-                  >
-                    {line.text}
-                  </div>
+                <div className={cn("flex max-w-[80%] flex-col", line.from === "customer" ? "items-end" : "items-start")}>
+                  {line.image && (
+                    <a href={line.image} target="_blank" rel="noreferrer" className={cn(line.text && "mb-1")}>
+                      <img
+                        src={line.image}
+                        alt={line.from === "customer" ? "Photo from the customer" : "Product photo"}
+                        // fixed height: the chat does not jump when the photo loads after the scroll to the bottom
+                        className="h-48 w-auto rounded-2xl border border-line"
+                      />
+                    </a>
+                  )}
+                  {line.text && (
+                    <div
+                      className={cn(
+                        "whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-relaxed",
+                        line.from === "customer" && "rounded-br-md bg-brand text-white",
+                        line.from === "bot" && "rounded-bl-md border border-line bg-hover text-ink",
+                        line.from === "silent" && "border border-dashed border-line-strong text-ink-secondary italic",
+                      )}
+                    >
+                      {line.text}
+                    </div>
+                  )}
                   {line.debug && <Route debug={line.debug} />}
                 </div>
               </div>
@@ -169,7 +197,20 @@ export function TestChatPage() {
             </div>
           )}
 
+          {photo && (
+            <div className="flex items-start gap-1 border-t border-line px-4 pt-3">
+              <img src={photo.preview} alt="Photo to send" className="h-16 rounded-lg border border-line" />
+              <IconButton label="Remove photo" onClick={() => setPhoto(null)}>
+                <X size={14} />
+              </IconButton>
+            </div>
+          )}
           <form onSubmit={send} className="flex items-end gap-2 border-t border-line px-4 py-3">
+            {/* accept image/* lets phones offer the camera as well as the gallery */}
+            <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(event) => pick(event.target.files?.[0])} />
+            <IconButton label="Send a photo" className="mb-1" onClick={() => picker.current?.click()} disabled={sending}>
+              <ImagePlus size={18} />
+            </IconButton>
             <div className="flex-1">
               <Textarea
                 label="Message"
@@ -180,7 +221,7 @@ export function TestChatPage() {
                 placeholder="Write as the customer… (Enter to send)"
               />
             </div>
-            <Button type="submit" icon={<Send size={14} />} loading={sending} disabled={!draft.trim()}>
+            <Button type="submit" icon={<Send size={14} />} loading={sending} disabled={!draft.trim() && !photo}>
               Send
             </Button>
           </form>

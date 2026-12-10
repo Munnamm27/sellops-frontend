@@ -75,13 +75,15 @@ function ConversationRow({ conversation, active, onOpen }: { conversation: Conve
 function Bubble({ message }: { message: ChatMessage }) {
   const bot = message.role === "bot";
   const used = message.input_tokens > 0 || message.output_tokens > 0;
+  // every refresh signs a new photo link; keep the first so the photo is not downloaded again
+  const [photo] = useState(message.image_url);
   return (
     // the page's side of the chat is on the right, as in the page inbox on Messenger
     <div className={cn("flex", bot ? "justify-end" : "justify-start")}>
       <div className={cn("flex max-w-[75%] flex-col", bot ? "items-end" : "items-start")}>
-        {message.image_url && (
-          <a href={message.image_url} target="_blank" rel="noreferrer" className="mb-1">
-            <img src={message.image_url} alt="Photo from the customer" className="max-h-48 rounded-2xl border border-line" />
+        {photo && (
+          <a href={photo} target="_blank" rel="noreferrer" className="mb-1">
+            <img src={photo} alt={bot ? "Product photo" : "Photo from the customer"} className="h-48 w-auto rounded-2xl border border-line" />
           </a>
         )}
         {message.text && (

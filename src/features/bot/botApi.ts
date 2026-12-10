@@ -13,10 +13,13 @@ export type BotDebug = {
   handed_off: boolean;
 };
 
-export type BotAnswer = { replies: string[]; debug: BotDebug | null };
+/** photos: links to product photos sent after the replies, as Messenger would show them */
+export type BotAnswer = { replies: string[]; photos: string[]; debug: BotDebug | null };
 
-export async function askBot(pageId: string, senderId: string, text: string): Promise<BotAnswer> {
-  const event = { sender: { id: senderId }, recipient: { id: pageId }, message: { text } };
+export async function askBot(pageId: string, senderId: string, text: string, imageUrl?: string): Promise<BotAnswer> {
+  // a photo goes as a Messenger image attachment, so the agent sees exactly what Facebook would send
+  const message = { ...(text && { text }), ...(imageUrl && { attachments: [{ type: "image", payload: { url: imageUrl } }] }) };
+  const event = { sender: { id: senderId }, recipient: { id: pageId }, message };
   let response: Response;
   try {
     response = await fetch(`${GATEWAY}/webhook`, {
@@ -29,6 +32,6 @@ export async function askBot(pageId: string, senderId: string, text: string): Pr
   }
   if (response.status === 404) throw new Error("The test chat is turned off in the AI gateway (set PLAYGROUND_ENABLED=true).");
   if (!response.ok) throw new Error(`The AI gateway answered with an error (${response.status}).`);
-  const data: { replies: string[]; debug: Array<BotDebug | null> } = await response.json();
-  return { replies: data.replies, debug: data.debug[0] ?? null };
+  const data: { replies: string[]; photos?: string[]; debug: Array<BotDebug | null> } = await response.json();
+  return { replies: data.replies, photos: data.photos ?? [], debug: data.debug[0] ?? null };
 }

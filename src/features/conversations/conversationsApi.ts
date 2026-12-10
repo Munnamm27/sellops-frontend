@@ -45,7 +45,15 @@ export const conversationsApi = baseApi.injectEndpoints({
       query: (params) => ({ url: "/conversations/stats", params }),
       providesTags: ["Conversation"],
     }),
+    // the test chat's "customer" photo; returns a temporary link the AI can download
+    uploadChatPhoto: build.mutation<{ image_url: string }, File>({
+      query: (file) => {
+        const body = new FormData();
+        body.append("file", file);
+        return { url: "/conversations/photos", method: "POST", body };
+      },
+    }),
   }),
 });
 
-export const { useGetConversationsQuery, useGetMessagesQuery, useGetConversationStatsQuery } = conversationsApi;
+export const { useGetConversationsQuery, useGetMessagesQuery, useGetConversationStatsQuery, useUploadChatPhotoMutation } = conversationsApi;
