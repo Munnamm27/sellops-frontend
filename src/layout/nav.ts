@@ -1,4 +1,4 @@
-import { Boxes, Building2, LayoutDashboard, Settings, ShoppingCart, Truck, Users, type LucideIcon } from "lucide-react";
+import { Bot, Boxes, Building2, LayoutDashboard, Settings, ShoppingCart, Truck, Users, type LucideIcon } from "lucide-react";
 import type { Me } from "../features/auth/authApi";
 
 export type NavItem = {
@@ -49,6 +49,7 @@ export const sections: NavSection[] = [
       { label: "Roles & permissions", to: "/team/roles", permission: "role.view" },
     ],
   },
+  { label: "AI agent", icon: Bot, items: [{ label: "Test chat", to: "/ai/test-chat", permission: "facebook_page.view" }] },
   { label: "Platform", icon: Building2, items: [{ label: "Organizations", to: "/platform/organizations", superadminOnly: true }] },
   {
     label: "Settings",
@@ -63,9 +64,6 @@ export const sections: NavSection[] = [
 
 /** Only what this user may open; sections with nothing left are dropped. */
 export function visibleSections(me: Me): NavSection[] {
-  const allowed = (item: NavItem) =>
-    item.superadminOnly ? me.is_superadmin : !item.permission || me.permissions.includes(item.permission);
-  return sections
-    .map((section) => ({ ...section, items: section.items.filter(allowed) }))
-    .filter((section) => section.items.length > 0);
+  const allowed = (item: NavItem) => (item.superadminOnly ? me.is_superadmin : !item.permission || me.permissions.includes(item.permission));
+  return sections.map((section) => ({ ...section, items: section.items.filter(allowed) })).filter((section) => section.items.length > 0);
 }

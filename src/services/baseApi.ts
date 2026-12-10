@@ -1,4 +1,11 @@
-import { createApi, fetchBaseQuery, type BaseQueryApi, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from "@reduxjs/toolkit/query/react";
+import {
+  createApi,
+  fetchBaseQuery,
+  type BaseQueryApi,
+  type BaseQueryFn,
+  type FetchArgs,
+  type FetchBaseQueryError,
+} from "@reduxjs/toolkit/query/react";
 import type { RootState } from "../app/store";
 import { signedIn, signedOut, type Tokens } from "../features/auth/authSlice";
 
@@ -39,6 +46,6 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: ["Me", "Role", "User", "Organization", "Category", "Product", "Stock", "Order", "DeliveryCharge", "PaymentMethod"],
+  tagTypes: ["Me", "Role", "User", "Organization", "Category", "Product", "Stock", "Order", "DeliveryCharge", "PaymentMethod", "FacebookPage"],
   endpoints: () => ({}),
 });

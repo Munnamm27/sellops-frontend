@@ -13,6 +13,7 @@ import { OrderPage } from "./pages/OrderPage";
 import { NewOrderPage } from "./pages/NewOrderPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { PaymentsPage } from "./pages/PaymentsPage";
+import { TestChatPage } from "./pages/TestChatPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { PasswordPage } from "./pages/PasswordPage";
 import { PaymentMethodsPage } from "./pages/PaymentMethodsPage";
@@ -58,6 +59,7 @@ export function App() {
           {/* without this, "returns" would be read as an order uuid */}
           <Route path="/orders/returns" element={<Placeholder />} />
           <Route path="/orders/payments" element={<PaymentsPage />} />
+          <Route path="/ai/test-chat" element={<TestChatPage />} />
           <Route path="/orders/new" element={<NewOrderPage />} />
           <Route path="/orders/:uuid" element={<OrderPage />} />
           <Route path="/team/users" element={<UsersPage />} />
