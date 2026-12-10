@@ -1,0 +1,45 @@
+import { Hammer } from "lucide-react";
+import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router";
+import { Button, EmptyState } from "./components/ui";
+import { AppLayout } from "./layout/AppLayout";
+import { sections } from "./layout/nav";
+import { ComponentShowcase } from "./pages/ComponentShowcase";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { RolesMatrixPage } from "./pages/RolesMatrixPage";
+
+/** Stands in for menu entries whose page is not built yet. */
+function Placeholder() {
+  const { pathname } = useLocation();
+  const page = sections.flatMap((section) => section.items).find((item) => item.to === pathname);
+  return (
+    <EmptyState
+      icon={<Hammer size={20} />}
+      title={page ? `${page.label} is not built yet` : "Page not found"}
+      action={
+        <Link to="/">
+          <Button variant="outline" tabIndex={-1}>
+            Back to home
+          </Button>
+        </Link>
+      }
+    />
+  );
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        {/* the component gallery needs no sign-in */}
+        <Route path="/settings/components" element={<ComponentShowcase />} />
+        <Route element={<AppLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="/team/roles" element={<RolesMatrixPage />} />
+          <Route path="*" element={<Placeholder />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
