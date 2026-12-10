@@ -1,11 +1,13 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useGetCategoriesQuery, type Category } from "../features/categories/categoriesApi";
 import {
   useCreateProductMutation,
   useCreateVariantMutation,
   useDeleteVariantMutation,
   useGetProductQuery,
+  useRemoveProductImageMutation,
+  useUploadProductImageMutation,
   useUpdateProductMutation,
   useUpdateVariantMutation,
   type Product,
@@ -61,7 +63,13 @@ function ProductFields({ product, categories }: { product?: Product; categories?
           <Select key={categoryUuid} label="Subcategory" name="subcategory_uuid" defaultValue={product?.subcategory?.uuid ?? ""} options={options(subcategories)} placeholder="None" disabled={subcategories.length === 0} />
         </div>
       )}
-      <Input label="Image link" name="image_url" type="url" pattern="https?://.+" title="A web address starting with http:// or https://" defaultValue={product?.image_url ?? ""} maxLength={500} />
+      {product?.image_url && (
+        <div className="flex items-center gap-3">
+          <img src={product.image_url} alt={product.name} className="size-16 rounded-md border border-line bg-white object-contain" />
+          <Switch label="Remove picture" name="remove_image" />
+        </div>
+      )}
+      <Input label={product?.image_url ? "Replace picture" : "Picture"} name="image" type="file" accept="image/png,image/jpeg,image/webp" hint="PNG, JPEG or WebP, up to 5 MB." className="py-1.5" />
       <Switch label="Active (available to sell)" name="is_active" defaultChecked={product?.is_active ?? true} />
     </>
   );
@@ -71,7 +79,6 @@ function productValues(form: FormData, withCategory: boolean): ProductInput {
   return {
     name: text(form, "product_name"),
     description: text(form, "description") || null,
-    image_url: text(form, "image_url") || null,
     is_active: form.has("is_active"),
     // without the list there is no picker, so leave the category as it is
     ...(withCategory && {
@@ -81,8 +88,17 @@ function productValues(form: FormData, withCategory: boolean): ProductInput {
   };
 }
 
+/** The chosen picture, or nothing: an empty file input still sends an empty file. */
+function pickedImage(form: FormData) {
+  const file = form.get("image");
+  return file instanceof File && file.size > 0 ? file : null;
+}
+
 export function AddProduct({ canViewCategories, onClose }: { canViewCategories: boolean; onClose: () => void }) {
   const [create] = useCreateProductMutation();
+  const [upload] = useUploadProductImageMutation();
+  // if only the picture fails, trying again must not create the product twice
+  const created = useRef<string>(undefined);
   const categories = useGetCategoriesQuery(undefined, { skip: !canViewCategories });
   const [rows, setRows] = useState([0]);
 
@@ -92,12 +108,16 @@ export function AddProduct({ canViewCategories, onClose }: { canViewCategories: 
       submitLabel="Add product"
       variant="create"
       onClose={onClose}
-      onSubmit={(form) =>
-        create({
-          ...productValues(form, Boolean(categories.data)),
-          variants: rows.map((row) => variantValues(form, `${row}.`)),
-        }).unwrap()
-      }
+      onSubmit={async (form) => {
+        created.current ??= (
+          await create({
+            ...productValues(form, Boolean(categories.data)),
+            variants: rows.map((row) => variantValues(form, `${row}.`)),
+          }).unwrap()
+        ).uuid;
+        const file = pickedImage(form);
+        if (file) await upload({ uuid: created.current, file }).unwrap();
+      }}
     >
       <ProductFields categories={categories.data} />
       {rows.map((row, index) => (
@@ -124,6 +144,8 @@ export function EditProduct({ uuid, canViewCategories, onClose }: { uuid: string
   const product = useGetProductQuery(uuid);
   const categories = useGetCategoriesQuery(undefined, { skip: !canViewCategories });
   const [update] = useUpdateProductMutation();
+  const [upload] = useUploadProductImageMutation();
+  const [removeImage] = useRemoveProductImageMutation();
 
   if (!product.data || categories.isLoading) {
     return (
@@ -138,7 +160,12 @@ export function EditProduct({ uuid, canViewCategories, onClose }: { uuid: string
       title="Edit product"
       submitLabel="Save"
       onClose={onClose}
-      onSubmit={(form) => update({ uuid, ...productValues(form, Boolean(categories.data)) }).unwrap()}
+      onSubmit={async (form) => {
+        await update({ uuid, ...productValues(form, Boolean(categories.data)) }).unwrap();
+        const file = pickedImage(form);
+        if (file) await upload({ uuid, file }).unwrap();
+        else if (form.has("remove_image")) await removeImage(uuid).unwrap();
+      }}
     >
       <ProductFields product={product.data} categories={categories.data} />
     </FormModal>

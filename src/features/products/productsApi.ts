@@ -17,6 +17,7 @@ export type Product = {
   uuid: string;
   name: string;
   description: string | null;
+  /** temporary link to the stored picture */
   image_url: string | null;
   is_active: boolean;
   category: { uuid: string; name: string } | null;
@@ -36,7 +37,6 @@ export type VariantInput = {
 export type ProductInput = {
   name: string;
   description: string | null;
-  image_url: string | null;
   is_active: boolean;
   category_uuid?: string | null;
   subcategory_uuid?: string | null;
@@ -63,6 +63,18 @@ export const productsApi = baseApi.injectEndpoints({
       query: (uuid) => ({ url: `/products/${uuid}`, method: "DELETE" }),
       invalidatesTags: ["Product"],
     }),
+    uploadProductImage: build.mutation<Product, { uuid: string; file: File }>({
+      query: ({ uuid, file }) => {
+        const body = new FormData();
+        body.append("file", file);
+        return { url: `/products/${uuid}/image`, method: "PUT", body };
+      },
+      invalidatesTags: ["Product"],
+    }),
+    removeProductImage: build.mutation<Product, string>({
+      query: (uuid) => ({ url: `/products/${uuid}/image`, method: "DELETE" }),
+      invalidatesTags: ["Product"],
+    }),
     createVariant: build.mutation<Product, VariantInput & { product: string }>({
       query: ({ product, ...body }) => ({ url: `/products/${product}/variants`, method: "POST", body }),
       invalidatesTags: ["Product"],
@@ -84,6 +96,8 @@ export const {
   useCreateProductMutation,
   useUpdateProductMutation,
   useDeleteProductMutation,
+  useUploadProductImageMutation,
+  useRemoveProductImageMutation,
   useCreateVariantMutation,
   useUpdateVariantMutation,
   useDeleteVariantMutation,

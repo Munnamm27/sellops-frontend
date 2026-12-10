@@ -108,7 +108,7 @@ export function ProductsPage() {
               header: "Product",
               cell: (product) => (
                 <span className="flex items-center gap-2.5">
-                  {product.image_url && <img src={product.image_url} alt="" className="size-8 rounded-md object-cover" />}
+                  {product.image_url && <img src={product.image_url} alt="" className="size-10 shrink-0 rounded-md border border-line bg-white object-contain" />}
                   {product.name}
                 </span>
               ),
