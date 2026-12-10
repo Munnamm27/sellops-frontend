@@ -1,0 +1,42 @@
+import { baseApi } from "../../services/baseApi";
+
+export type Usage = { input_tokens: number; output_tokens: number; cost: string };
+
+export type Conversation = Usage & {
+  uuid: string;
+  page: { page_id: string; name: string };
+  sender_id: string;
+  channel: "messenger" | "playground";
+  customer_name: string | null;
+  customer_phone: string | null;
+  last_message: string | null;
+  last_message_at: string;
+};
+
+export type ChatMessage = Usage & {
+  uuid: string;
+  role: "customer" | "bot";
+  text: string | null;
+  image_url: string | null;
+  intent: string | null;
+  model: string | null;
+  created_at: string;
+};
+
+type Page<T> = { items: T[]; meta: { totalItems: number; totalPages: number; currentPage: number } };
+
+export const conversationsApi = baseApi.injectEndpoints({
+  endpoints: (build) => ({
+    getConversations: build.query<Page<Conversation>, { page_id?: string; search?: string; limit?: number }>({
+      query: (params) => ({ url: "/conversations", params }),
+      providesTags: ["Conversation"],
+    }),
+    // newest first from the API; the page shows them oldest first
+    getMessages: build.query<Page<ChatMessage>, { uuid: string; limit: number }>({
+      query: ({ uuid, limit }) => ({ url: `/conversations/${uuid}/messages`, params: { limit } }),
+      providesTags: ["Conversation"],
+    }),
+  }),
+});
+
+export const { useGetConversationsQuery, useGetMessagesQuery } = conversationsApi;

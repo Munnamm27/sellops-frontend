@@ -117,7 +117,7 @@ export function TestChatPage() {
       )}
 
       {!!pages.data?.length && (
-        <Card className="p-0 md:p-0">
+        <Card className="!p-0">
           <div className="flex flex-wrap items-end gap-3 border-b border-line px-4 py-3">
             <div className="w-64 max-w-full">
               <Select

@@ -49,7 +49,14 @@ export const sections: NavSection[] = [
       { label: "Roles & permissions", to: "/team/roles", permission: "role.view" },
     ],
   },
-  { label: "AI agent", icon: Bot, items: [{ label: "Test chat", to: "/ai/test-chat", permission: "facebook_page.view" }] },
+  {
+    label: "AI agent",
+    icon: Bot,
+    items: [
+      { label: "Conversations", to: "/ai/conversations", permission: "conversation.view" },
+      { label: "Test chat", to: "/ai/test-chat", permission: "facebook_page.view" },
+    ],
+  },
   { label: "Platform", icon: Building2, items: [{ label: "Organizations", to: "/platform/organizations", superadminOnly: true }] },
   {
     label: "Settings",
