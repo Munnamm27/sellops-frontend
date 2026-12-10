@@ -20,10 +20,12 @@ const REFRESH_MS = 15_000;
 
 const customerName = (c: Conversation) => c.customer_name || `Customer …${c.sender_id.slice(-4)}`;
 const tokens = (n: number) => n.toLocaleString();
-// AI calls cost fractions of a cent: keep 4 decimals below a cent
-const usd = (cost: string) => {
-  const n = Number(cost);
-  return `$${n.toFixed(n > 0 && n < 0.01 ? 4 : 2)}`;
+// shortcut: one fixed rate, set at build time; the backend stores USD, as the AI provider bills it
+const USD_TO_BDT = Number(import.meta.env.VITE_USD_TO_BDT ?? 124);
+// one AI reply costs a fraction of a poisha: keep 4 decimals below one poisha
+const bdt = (usd: string) => {
+  const n = Number(usd) * USD_TO_BDT;
+  return `৳${n.toFixed(n > 0 && n < 0.01 ? 4 : 2)}`;
 };
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const day = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" });
@@ -39,7 +41,7 @@ function since(iso: string) {
 function UsageLine({ usage, className }: { usage: Usage; className?: string }) {
   return (
     <p className={cn("text-[11px] tabular-nums text-ink-secondary", className)}>
-      {tokens(usage.input_tokens)} in · {tokens(usage.output_tokens)} out · {usd(usage.cost)}
+      {tokens(usage.input_tokens)} in · {tokens(usage.output_tokens)} out · {bdt(usage.cost)}
     </p>
   );
 }
@@ -61,7 +63,7 @@ function ConversationRow({ conversation, active, onOpen }: { conversation: Conve
           </span>
           <span className="flex items-baseline justify-between gap-2">
             <span className="truncate text-xs text-ink-secondary">{conversation.last_message ?? "…"}</span>
-            <span className="shrink-0 text-[11px] tabular-nums text-ink-secondary">{usd(conversation.cost)}</span>
+            <span className="shrink-0 text-[11px] tabular-nums text-ink-secondary">{bdt(conversation.cost)}</span>
           </span>
         </span>
       </button>
@@ -130,7 +132,7 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack: 
         </div>
         <div className="text-right">
           <p className="text-[11px] text-ink-secondary">AI cost</p>
-          <p className="text-[13px] font-semibold tabular-nums text-heading">{usd(conversation.cost)}</p>
+          <p className="text-[13px] font-semibold tabular-nums text-heading">{bdt(conversation.cost)}</p>
           <p className="hidden text-[11px] tabular-nums text-ink-secondary sm:block">
             {tokens(conversation.input_tokens)} in · {tokens(conversation.output_tokens)} out
           </p>
