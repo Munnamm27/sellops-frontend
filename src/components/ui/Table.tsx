@@ -35,7 +35,7 @@ export function Table<Row>({ columns, rows, rowKey, loading, emptyTitle = "Nothi
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line bg-white">
+        <tbody className="divide-y divide-line bg-card">
           {loading
             ? Array.from({ length: 4 }, (_, index) => (
                 <tr key={index}>

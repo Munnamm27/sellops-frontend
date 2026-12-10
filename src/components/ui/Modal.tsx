@@ -29,12 +29,12 @@ export function Modal({ open, onClose, title, footer, children }: Props) {
       onClose={onClose}
       // a click on the dialog element itself is a click on the backdrop
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-white p-0 text-ink shadow-float backdrop:bg-navy-deep/40"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-card p-0 text-ink shadow-float backdrop:bg-navy-deep/40"
     >
       {open && (
         <div className="p-5">
           <header className="mb-4 flex items-center justify-between gap-3">
-            <h2 id={titleId} className="text-[15px] font-semibold text-navy">
+            <h2 id={titleId} className="text-[15px] font-semibold text-heading">
               {title}
             </h2>
             <IconButton label="Close" onClick={onClose}>

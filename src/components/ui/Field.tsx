@@ -37,7 +37,7 @@ export function Field({ label, hint, error, id, children }: FieldProps & { id?: 
 }
 
 export const controlClass =
-  "w-full rounded-md border border-line-strong bg-white px-3 text-[13px] text-ink placeholder:text-muted transition " +
+  "w-full rounded-md border border-line-strong bg-card px-3 text-[13px] text-ink placeholder:text-muted transition " +
   "outline-none focus:border-brand focus:ring-3 focus:ring-brand/20 " +
   "aria-invalid:border-danger aria-invalid:focus:ring-danger/20 " +
   "disabled:bg-surface disabled:text-ink-secondary";

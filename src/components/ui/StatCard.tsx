@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function StatCard({ label, value, icon, hint }: { label: string; value: ReactNode; icon?: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-xl border border-line bg-white p-4 shadow-card">
+    <div className="rounded-xl border border-line bg-card p-4 shadow-card">
       <div className="flex items-center justify-between text-ink-secondary">
         <span className="text-xs font-medium">{label}</span>
         {icon && (
@@ -11,7 +11,7 @@ export function StatCard({ label, value, icon, hint }: { label: string; value: R
           </span>
         )}
       </div>
-      <div className="mt-2 text-2xl font-light tracking-tight text-navy tabular-nums">{value}</div>
+      <div className="mt-2 text-2xl font-light tracking-tight text-heading tabular-nums">{value}</div>
       {hint && <div className="mt-1 text-xs text-ink-secondary">{hint}</div>}
     </div>
   );

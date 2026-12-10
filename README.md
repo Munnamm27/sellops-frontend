@@ -18,4 +18,4 @@ src/components/ui/   reusable components, import from "components/ui"
 src/pages/           screens (currently a showcase of every component)
 ```
 
-Colors are defined once in `src/index.css`; use `bg-navy`, `text-ink`, `border-line` instead of hex codes.
+Colors are defined once in `src/index.css`; use `bg-navy`, `text-ink`, `border-line` instead of hex codes. Dark mode swaps those values in the same file, so use `bg-card` (not `bg-white`) and `text-heading` for titles.

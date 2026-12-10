@@ -5,10 +5,10 @@ import { Spinner } from "./Spinner";
 // dark text on orange: white would not be readable enough
 const variants = {
   primary: "bg-accent text-navy-deep hover:bg-[#f59b1f] active:bg-accent-dark active:text-white",
-  secondary: "bg-navy text-white hover:bg-brand-dark active:bg-navy-deep",
-  outline: "border border-line-strong bg-white text-ink hover:border-brand hover:text-brand-dark",
+  secondary: "bg-navy text-white hover:brightness-125 active:bg-navy-deep",
+  outline: "border border-line-strong bg-card text-ink hover:border-brand hover:text-brand-dark",
   ghost: "text-ink-secondary hover:bg-brand-tint hover:text-brand-dark",
-  danger: "bg-danger text-white hover:bg-danger-dark",
+  danger: "bg-danger text-white hover:brightness-90",
 };
 
 const sizes = {

@@ -18,3 +18,4 @@ export * from "./StatCard";
 export * from "./Switch";
 export * from "./Table";
 export * from "./Textarea";
+export * from "./ThemeToggle";

@@ -15,6 +15,8 @@
   --color-ink: #2e3440;
   --color-ink-secondary: #5a6475;
   --color-muted: #8e98a8; /* placeholders and decoration only: too light for text */
+  --color-card: #ffffff;
+  --color-heading: #0e3f72;
   --color-line: #eaedf1;
   --color-line-strong: #cdd2da;
   --color-surface: #f7f8fa;
@@ -44,6 +46,41 @@
 }
 
 @layer base {
+  /* dark mode only swaps the values above, so components need no dark: classes */
+  :root.dark {
+    color-scheme: dark;
+
+    --color-surface: #0e1621;
+    --color-card: #16202e;
+    --color-heading: #dbe9f8;
+    --color-ink: #e6eaf0;
+    --color-ink-secondary: #a7b1c0;
+    --color-muted: #7b8798;
+    --color-line: #243244;
+    --color-line-strong: #35475e;
+
+    --color-brand: #5aa2e0;
+    --color-brand-dark: #9cc8f2;
+    --color-brand-border: #2b4a6e;
+    --color-brand-tint: #1a2d44;
+
+    --color-accent-ink: #fcd98a;
+    --color-accent-border: #6b4f17;
+    --color-accent-tint: #33270f;
+
+    --color-danger-dark: #f6a5a5;
+    --color-danger-border: #6e2e35;
+    --color-danger-tint: #3a1c22;
+
+    --color-success-dark: #7fdcb4;
+    --color-success-border: #1f5c48;
+    --color-success-tint: #12302a;
+
+    --color-purple: #cdb2f5;
+    --color-purple-border: #4c3a73;
+    --color-purple-tint: #2a1f42;
+  }
+
   body {
     @apply bg-surface text-ink text-sm antialiased;
   }

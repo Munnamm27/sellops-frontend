@@ -2,7 +2,7 @@ import { Package, Pencil, Plus, Search, ShoppingCart, Trash2, Truck } from "luci
 import { useState } from "react";
 import {
   Alert, Avatar, Badge, Button, Card, Checkbox, ConfirmDialog, EmptyState, IconButton, Input, Logo,
-  Modal, Pagination, Select, Skeleton, Spinner, StatCard, Switch, Table, Textarea, type BadgeTone,
+  Modal, Pagination, Select, Skeleton, Spinner, StatCard, Switch, Table, Textarea, ThemeToggle, type BadgeTone,
 } from "../components/ui";
 
 type Order = { id: string; customer: string; status: string; tone: BadgeTone; total: number };
@@ -24,7 +24,10 @@ export function ComponentShowcase() {
       <header className="flex items-center justify-between">
         <h1 className="sr-only">SellOps components</h1>
         <Logo />
-        <Badge tone="warning">Component library</Badge>
+        <div className="flex items-center gap-2">
+          <Badge tone="warning">Component library</Badge>
+          <ThemeToggle />
+        </div>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-3">
