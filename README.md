@@ -1,1 +1,21 @@
 # sellops-frontend
+
+React, TypeScript, Vite, Tailwind CSS 4, Redux Toolkit and RTK Query.
+
+```bash
+npm install
+cp .env.example .env     # backend URL
+npm run dev              # http://localhost:5173
+npm run build            # type check and production build
+```
+
+## Layout
+
+```
+src/app/             Redux store
+src/services/        RTK Query (baseApi + one file per feature)
+src/components/ui/   reusable components, import from "components/ui"
+src/pages/           screens (currently a showcase of every component)
+```
+
+Colors are defined once in `src/index.css`; use `bg-navy`, `text-ink`, `border-line` instead of hex codes.
