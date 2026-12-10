@@ -97,7 +97,12 @@ export function OrdersPage() {
             { header: "Total", numeric: true, cell: (order) => taka(order.total) },
             {
               header: "Payment",
-              cell: (order) => <Badge tone={paymentStatuses[order.payment_status].tone}>{paymentStatuses[order.payment_status].label}</Badge>,
+              cell: (order) => (
+                <span>
+                  <Badge tone={paymentStatuses[order.payment_status].tone}>{paymentStatuses[order.payment_status].label}</Badge>
+                  {Number(order.pending) > 0 && <span className="mt-0.5 block text-xs text-ink-secondary">Needs approval</span>}
+                </span>
+              ),
             },
             {
               header: "Status",

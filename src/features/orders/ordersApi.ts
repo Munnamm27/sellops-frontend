@@ -5,6 +5,20 @@ export type OrderStatus = "placed" | "confirmed" | "send_to_delivery" | "deliver
 
 export type PaymentStatus = "unpaid" | "partial" | "paid";
 
+export type Payment = {
+  uuid: string;
+  method_uuid: string;
+  method_name: string;
+  amount: string;
+  transaction_id: string | null;
+  phone: string | null;
+  note: string | null;
+  status: "pending" | "approved" | "rejected";
+  reviewed_by: string | null;
+  created_by: string;
+  created_at: string;
+};
+
 export type Order = {
   uuid: string;
   customer_name: string;
@@ -20,18 +34,11 @@ export type Order = {
   total: string;
   items: Array<{ uuid: string; product_name: string; variant_name: string; unit_price: string; quantity: number; line_total: string }>;
   paid: string;
+  /** recorded, waiting for approval */
+  pending: string;
   due: string;
   payment_status: PaymentStatus;
-  payments: Array<{
-    uuid: string;
-    method_name: string;
-    amount: string;
-    transaction_id: string | null;
-    phone: string | null;
-    note: string | null;
-    created_by: string;
-    created_at: string;
-  }>;
+  payments: Payment[];
   created_by: string;
   created_at: string;
 };

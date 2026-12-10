@@ -38,6 +38,18 @@ export const paymentsApi = baseApi.injectEndpoints({
       query: ({ order, ...body }) => ({ url: `/orders/${order}/payments`, method: "POST", body }),
       invalidatesTags: ["Order"],
     }),
+    editPayment: build.mutation<unknown, PaymentInput & { order: string; uuid: string }>({
+      query: ({ order, uuid, ...body }) => ({ url: `/orders/${order}/payments/${uuid}/edit`, method: "PUT", body }),
+      invalidatesTags: ["Order"],
+    }),
+    approvePayment: build.mutation<unknown, { order: string; uuid: string }>({
+      query: ({ order, uuid }) => ({ url: `/orders/${order}/payments/${uuid}/approve`, method: "POST" }),
+      invalidatesTags: ["Order"],
+    }),
+    rejectPayment: build.mutation<unknown, { order: string; uuid: string }>({
+      query: ({ order, uuid }) => ({ url: `/orders/${order}/payments/${uuid}/reject`, method: "POST" }),
+      invalidatesTags: ["Order"],
+    }),
     removePayment: build.mutation<unknown, { order: string; uuid: string }>({
       query: ({ order, uuid }) => ({ url: `/orders/${order}/payments/${uuid}`, method: "DELETE" }),
       invalidatesTags: ["Order"],
@@ -52,4 +64,7 @@ export const {
   useDeletePaymentMethodMutation,
   useAddPaymentMutation,
   useRemovePaymentMutation,
+  useEditPaymentMutation,
+  useApprovePaymentMutation,
+  useRejectPaymentMutation,
 } = paymentsApi;
