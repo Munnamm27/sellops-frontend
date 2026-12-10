@@ -3,12 +3,14 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router";
 import { Button, EmptyState } from "./components/ui";
 import { AppLayout } from "./layout/AppLayout";
 import { sections } from "./layout/nav";
+import { CategoriesPage } from "./pages/CategoriesPage";
 import { ComponentShowcase } from "./pages/ComponentShowcase";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyOrganizationPage } from "./pages/MyOrganizationPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { PasswordPage } from "./pages/PasswordPage";
+import { ProductsPage } from "./pages/ProductsPage";
 import { RolesMatrixPage } from "./pages/RolesMatrixPage";
 import { UsersPage } from "./pages/UsersPage";
 
@@ -40,6 +42,8 @@ export function App() {
         <Route path="/settings/components" element={<ComponentShowcase />} />
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="/inventory/products" element={<ProductsPage />} />
+          <Route path="/inventory/categories" element={<CategoriesPage />} />
           <Route path="/team/users" element={<UsersPage />} />
           <Route path="/team/roles" element={<RolesMatrixPage />} />
           <Route path="/platform/organizations" element={<OrganizationsPage />} />

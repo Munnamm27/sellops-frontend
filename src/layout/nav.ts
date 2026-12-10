@@ -17,8 +17,8 @@ export const sections: NavSection[] = [
     label: "Inventory",
     icon: Boxes,
     items: [
-      { label: "Products", to: "/inventory/products" },
-      { label: "Categories", to: "/inventory/categories" },
+      { label: "Products", to: "/inventory/products", permission: "product.view" },
+      { label: "Categories", to: "/inventory/categories", permission: "category.view" },
       { label: "Stock", to: "/inventory/stock" },
     ],
   },

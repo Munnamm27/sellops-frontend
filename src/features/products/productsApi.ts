@@ -1,0 +1,90 @@
+import { baseApi } from "../../services/baseApi";
+import type { PageMeta } from "../../services/types";
+
+/** Money and percentages arrive as strings, so no precision is lost. */
+export type Variant = {
+  uuid: string;
+  name: string;
+  sku: string | null;
+  price: string;
+  discount_percent: string;
+  final_price: string;
+  cost_price: string | null;
+  stock_quantity: number;
+};
+
+export type Product = {
+  uuid: string;
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  is_active: boolean;
+  category: { uuid: string; name: string } | null;
+  subcategory: { uuid: string; name: string } | null;
+  variants: Variant[];
+};
+
+export type VariantInput = {
+  name: string;
+  sku: string | null;
+  price: string;
+  discount_percent: string;
+  cost_price: string | null;
+  stock_quantity: number;
+};
+
+export type ProductInput = {
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  is_active: boolean;
+  category_uuid?: string | null;
+  subcategory_uuid?: string | null;
+};
+
+type ListParams = { page: number; limit: number; search?: string; category_uuid?: string };
+
+export const productsApi = baseApi.injectEndpoints({
+  endpoints: (build) => ({
+    getProducts: build.query<{ items: Product[]; meta: PageMeta }, ListParams>({
+      query: (params) => ({ url: "/products", params }),
+      providesTags: ["Product"],
+    }),
+    getProduct: build.query<Product, string>({ query: (uuid) => `/products/${uuid}`, providesTags: ["Product"] }),
+    createProduct: build.mutation<Product, ProductInput & { variants: VariantInput[] }>({
+      query: (body) => ({ url: "/products", method: "POST", body }),
+      invalidatesTags: ["Product"],
+    }),
+    updateProduct: build.mutation<Product, ProductInput & { uuid: string }>({
+      query: ({ uuid, ...body }) => ({ url: `/products/${uuid}`, method: "PATCH", body }),
+      invalidatesTags: ["Product"],
+    }),
+    deleteProduct: build.mutation<unknown, string>({
+      query: (uuid) => ({ url: `/products/${uuid}`, method: "DELETE" }),
+      invalidatesTags: ["Product"],
+    }),
+    createVariant: build.mutation<Product, VariantInput & { product: string }>({
+      query: ({ product, ...body }) => ({ url: `/products/${product}/variants`, method: "POST", body }),
+      invalidatesTags: ["Product"],
+    }),
+    updateVariant: build.mutation<Product, VariantInput & { product: string; uuid: string }>({
+      query: ({ product, uuid, ...body }) => ({ url: `/products/${product}/variants/${uuid}`, method: "PATCH", body }),
+      invalidatesTags: ["Product"],
+    }),
+    deleteVariant: build.mutation<Product, { product: string; uuid: string }>({
+      query: ({ product, uuid }) => ({ url: `/products/${product}/variants/${uuid}`, method: "DELETE" }),
+      invalidatesTags: ["Product"],
+    }),
+  }),
+});
+
+export const {
+  useGetProductsQuery,
+  useGetProductQuery,
+  useCreateProductMutation,
+  useUpdateProductMutation,
+  useDeleteProductMutation,
+  useCreateVariantMutation,
+  useUpdateVariantMutation,
+  useDeleteVariantMutation,
+} = productsApi;
