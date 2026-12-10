@@ -6,7 +6,11 @@ type StatusInfo = { label: string; tone: BadgeTone; step?: { button: string; end
 
 export const statuses: Record<OrderStatus, StatusInfo> = {
   placed: { label: "Placed", tone: "info" },
-  confirmed: { label: "Confirmed", tone: "purple", step: { button: "Confirm order", endpoint: "confirm", permission: "order.confirm", confirm: "Mark this order as confirmed?" } },
+  confirmed: {
+    label: "Confirmed",
+    tone: "purple",
+    step: { button: "Confirm order", endpoint: "confirm", permission: "order.confirm", confirm: "Mark this order as confirmed?" },
+  },
   send_to_delivery: {
     label: "Sent to delivery",
     tone: "warning",
@@ -17,8 +21,26 @@ export const statuses: Record<OrderStatus, StatusInfo> = {
       confirm: "Send this order to delivery? Its items will be taken out of stock.",
     },
   },
-  delivered: { label: "Delivered", tone: "success", step: { button: "Mark delivered", endpoint: "deliver", permission: "order.deliver", confirm: "Mark this order as delivered? This cannot be undone." } },
-  cancelled: { label: "Cancelled", tone: "danger", step: { button: "Cancel order", endpoint: "cancel", permission: "order.cancel", confirm: "Cancel this order? Its items go back into available stock. This cannot be undone." } },
+  delivered: {
+    label: "Delivered",
+    tone: "success",
+    step: {
+      button: "Mark delivered",
+      endpoint: "deliver",
+      permission: "order.deliver",
+      confirm: "Mark this order as delivered? This cannot be undone.",
+    },
+  },
+  cancelled: {
+    label: "Cancelled",
+    tone: "danger",
+    step: {
+      button: "Cancel order",
+      endpoint: "cancel",
+      permission: "order.cancel",
+      confirm: "Cancel this order? Its items go back into available stock. This cannot be undone.",
+    },
+  },
 };
 
 export const paymentStatuses: Record<PaymentStatus, { label: string; tone: BadgeTone }> = {
@@ -27,10 +49,15 @@ export const paymentStatuses: Record<PaymentStatus, { label: string; tone: Badge
   paid: { label: "Paid", tone: "success" },
 };
 
-export const taka = (amount: string | number) =>
-  `৳${Number(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const taka = (amount: string | number) => `৳${Number(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const orderNumber = (order: Order) => `#${order.uuid.slice(0, 8).toUpperCase()}`;
+
+/** what a delivered order still owes; `uncollected` is the part with no payment recorded, the rest waits for approval */
+export const owed = (order: Order) => {
+  const due = order.status === "delivered" ? Number(order.due) : 0;
+  return { due, uncollected: Math.max(due - Number(order.pending), 0) };
+};
 
 export const shortDate = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });

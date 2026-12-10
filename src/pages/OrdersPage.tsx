@@ -1,28 +1,11 @@
 import { ChevronRight, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router";
-import {
-  orderNumber,
-  paymentStatuses,
-  shortDate,
-  statuses,
-  taka,
-} from "../components/OrderDialogs";
+import { orderNumber, owed, paymentStatuses, shortDate, statuses, taka } from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
-import {
-  Alert,
-  Badge,
-  Button,
-  Input,
-  Pagination,
-  Table,
-} from "../components/ui";
+import { Alert, Badge, Button, Input, Pagination, Table } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
-import {
-  useGetOrdersQuery,
-  type Order,
-  type OrderStatus,
-} from "../features/orders/ordersApi";
+import { useGetOrdersQuery, type Order, type OrderStatus } from "../features/orders/ordersApi";
 import { cn } from "../lib/cn";
 import { errorMessage } from "../services/errorMessage";
 
@@ -41,15 +24,9 @@ export function OrdersPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<OrderStatus | "">("");
   const navigate = useNavigate();
-  const orders = useGetOrdersQuery(
-    { page, limit: 10, ...(search && { search }), ...(status && { status }) },
-    { skip: !can("order.view") },
-  );
+  const orders = useGetOrdersQuery({ page, limit: 10, ...(search && { search }), ...(status && { status }) }, { skip: !can("order.view") });
 
-  if (!can("order.view"))
-    return (
-      <Alert tone="warning">You do not have permission to view orders.</Alert>
-    );
+  if (!can("order.view")) return <Alert tone="warning">You do not have permission to view orders.</Alert>;
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,11 +37,7 @@ export function OrdersPage() {
           // picking items needs the product list
           can("order.create") &&
           can("product.view") && (
-            <Button
-              variant="create"
-              icon={<Plus size={15} />}
-              onClick={() => navigate("/orders/new")}
-            >
+            <Button variant="create" icon={<Plus size={15} />} onClick={() => navigate("/orders/new")}>
               New order
             </Button>
           )
@@ -72,10 +45,7 @@ export function OrdersPage() {
       />
 
       <div className="flex flex-col gap-3 border-b border-line md:flex-row md:items-end md:justify-between">
-        <nav
-          aria-label="Filter by status"
-          className="-mb-px flex gap-1 overflow-x-auto"
-        >
+        <nav aria-label="Filter by status" className="-mb-px flex gap-1 overflow-x-auto">
           {tabs.map((tab) => (
             <button
               key={tab.value}
@@ -87,9 +57,7 @@ export function OrdersPage() {
               }}
               className={cn(
                 "whitespace-nowrap border-b-2 px-3 pb-2.5 pt-1 text-[13px] font-medium transition",
-                status === tab.value
-                  ? "border-accent text-heading"
-                  : "border-transparent text-ink-secondary hover:text-ink",
+                status === tab.value ? "border-accent text-heading" : "border-transparent text-ink-secondary hover:text-ink",
               )}
             >
               {tab.label}
@@ -101,9 +69,7 @@ export function OrdersPage() {
           className="pb-2.5 md:w-72"
           onSubmit={(event) => {
             event.preventDefault();
-            setSearch(
-              String(new FormData(event.currentTarget).get("search")).trim(),
-            );
+            setSearch(String(new FormData(event.currentTarget).get("search")).trim());
             setPage(1);
           }}
         >
@@ -138,9 +104,7 @@ export function OrdersPage() {
                   >
                     {orderNumber(order)}
                   </Link>
-                  <span className="block text-xs text-ink-secondary">
-                    {shortDate(order.created_at)}
-                  </span>
+                  <span className="block text-xs text-ink-secondary">{shortDate(order.created_at)}</span>
                 </span>
               ),
             },
@@ -148,12 +112,8 @@ export function OrdersPage() {
               header: "Customer",
               cell: (order) => (
                 <span>
-                  <span className="font-medium text-ink">
-                    {order.customer_name}
-                  </span>
-                  <span className="block text-xs text-ink-secondary">
-                    {order.customer_phone}
-                  </span>
+                  <span className="font-medium text-ink">{order.customer_name}</span>
+                  <span className="block text-xs text-ink-secondary">{order.customer_phone}</span>
                 </span>
               ),
             },
@@ -162,9 +122,7 @@ export function OrdersPage() {
               cell: (order) => (
                 <span>
                   {order.district}
-                  <span className="block text-xs text-ink-secondary">
-                    {order.thana}
-                  </span>
+                  <span className="block text-xs text-ink-secondary">{order.thana}</span>
                 </span>
               ),
             },
@@ -172,15 +130,10 @@ export function OrdersPage() {
               header: "Total",
               numeric: true,
               cell: (order) => {
-                const count = order.items.reduce(
-                  (sum, item) => sum + item.quantity,
-                  0,
-                );
+                const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
                 return (
                   <span>
-                    <span className="font-medium text-ink">
-                      {taka(order.total)}
-                    </span>
+                    <span className="font-medium text-ink">{taka(order.total)}</span>
                     <span className="block text-xs text-ink-secondary">
                       {count} {count === 1 ? "item" : "items"}
                     </span>
@@ -192,14 +145,15 @@ export function OrdersPage() {
               header: "Payment",
               cell: (order) => (
                 <span className="flex flex-col items-start gap-1">
-                  <Badge tone={paymentStatuses[order.payment_status].tone}>
-                    {paymentStatuses[order.payment_status].label}
-                  </Badge>
-                  {Number(order.pending) > 0 && (
-                    <span className="text-xs text-accent-ink">
-                      Needs approval
-                    </span>
+                  {owed(order).uncollected > 0 ? (
+                    // delivered but money not collected: the thing to chase
+                    <Badge tone="warning" dot>
+                      {taka(owed(order).uncollected)} due
+                    </Badge>
+                  ) : (
+                    <Badge tone={paymentStatuses[order.payment_status].tone}>{paymentStatuses[order.payment_status].label}</Badge>
                   )}
+                  {Number(order.pending) > 0 && <span className="text-xs text-accent-ink">Needs approval</span>}
                 </span>
               ),
             },
@@ -215,12 +169,7 @@ export function OrdersPage() {
               header: "",
               numeric: true,
               cell: (order) => (
-                <Link
-                  to={`/orders/${order.uuid}`}
-                  tabIndex={-1}
-                  aria-hidden
-                  className="inline-flex text-muted hover:text-ink"
-                >
+                <Link to={`/orders/${order.uuid}`} tabIndex={-1} aria-hidden className="inline-flex text-muted hover:text-ink">
                   <ChevronRight size={16} />
                 </Link>
               ),
@@ -228,9 +177,7 @@ export function OrdersPage() {
           ]}
         />
       )}
-      {orders.data && orders.data.meta.totalPages > 1 && (
-        <Pagination meta={orders.data.meta} onPageChange={setPage} />
-      )}
+      {orders.data && orders.data.meta.totalPages > 1 && <Pagination meta={orders.data.meta} onPageChange={setPage} />}
     </div>
   );
 }
