@@ -31,7 +31,8 @@ export type VariantInput = {
   price: string;
   discount_percent: string;
   cost_price: string | null;
-  stock_quantity: number;
+  /** opening stock; only used when the variant is created */
+  stock_quantity?: number;
 };
 
 export type ProductInput = {
@@ -53,15 +54,15 @@ export const productsApi = baseApi.injectEndpoints({
     getProduct: build.query<Product, string>({ query: (uuid) => `/products/${uuid}`, providesTags: ["Product"] }),
     createProduct: build.mutation<Product, ProductInput & { variants: VariantInput[] }>({
       query: (body) => ({ url: "/products", method: "POST", body }),
-      invalidatesTags: ["Product"],
+      invalidatesTags: ["Product", "Stock"],
     }),
     updateProduct: build.mutation<Product, ProductInput & { uuid: string }>({
       query: ({ uuid, ...body }) => ({ url: `/products/${uuid}`, method: "PATCH", body }),
-      invalidatesTags: ["Product"],
+      invalidatesTags: ["Product", "Stock"],
     }),
     deleteProduct: build.mutation<unknown, string>({
       query: (uuid) => ({ url: `/products/${uuid}`, method: "DELETE" }),
-      invalidatesTags: ["Product"],
+      invalidatesTags: ["Product", "Stock"],
     }),
     uploadProductImage: build.mutation<Product, { uuid: string; file: File }>({
       query: ({ uuid, file }) => {
@@ -69,23 +70,23 @@ export const productsApi = baseApi.injectEndpoints({
         body.append("file", file);
         return { url: `/products/${uuid}/image`, method: "PUT", body };
       },
-      invalidatesTags: ["Product"],
+      invalidatesTags: ["Product", "Stock"],
     }),
     removeProductImage: build.mutation<Product, string>({
       query: (uuid) => ({ url: `/products/${uuid}/image`, method: "DELETE" }),
-      invalidatesTags: ["Product"],
+      invalidatesTags: ["Product", "Stock"],
     }),
     createVariant: build.mutation<Product, VariantInput & { product: string }>({
       query: ({ product, ...body }) => ({ url: `/products/${product}/variants`, method: "POST", body }),
-      invalidatesTags: ["Product"],
+      invalidatesTags: ["Product", "Stock"],
     }),
     updateVariant: build.mutation<Product, VariantInput & { product: string; uuid: string }>({
       query: ({ product, uuid, ...body }) => ({ url: `/products/${product}/variants/${uuid}`, method: "PATCH", body }),
-      invalidatesTags: ["Product"],
+      invalidatesTags: ["Product", "Stock"],
     }),
     deleteVariant: build.mutation<Product, { product: string; uuid: string }>({
       query: ({ product, uuid }) => ({ url: `/products/${product}/variants/${uuid}`, method: "DELETE" }),
-      invalidatesTags: ["Product"],
+      invalidatesTags: ["Product", "Stock"],
     }),
   }),
 });

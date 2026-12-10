@@ -31,7 +31,8 @@ function VariantFields({ prefix = "", variant }: { prefix?: string; variant?: Va
       <Input label="Price" name={`${prefix}price`} {...money} defaultValue={variant?.price} required />
       <Input label="Discount %" name={`${prefix}discount_percent`} {...money} max={100} defaultValue={variant?.discount_percent ?? "0"} />
       <Input label="Cost price" name={`${prefix}cost_price`} {...money} defaultValue={variant?.cost_price ?? ""} />
-      <Input label="Stock" name={`${prefix}stock_quantity`} type="number" min={0} max={1000000000} step={1} defaultValue={variant?.stock_quantity ?? 0} required />
+      {/* afterwards stock changes on the Stock page, which keeps a history */}
+      {!variant && <Input label="Opening stock" name={`${prefix}stock_quantity`} type="number" min={0} max={1000000000} step={1} defaultValue={0} required />}
     </div>
   );
 }
@@ -43,7 +44,7 @@ function variantValues(form: FormData, prefix = ""): VariantInput {
     price: text(form, `${prefix}price`),
     discount_percent: text(form, `${prefix}discount_percent`) || "0",
     cost_price: text(form, `${prefix}cost_price`) || null,
-    stock_quantity: Number(text(form, `${prefix}stock_quantity`)),
+    ...(form.has(`${prefix}stock_quantity`) && { stock_quantity: Number(text(form, `${prefix}stock_quantity`)) }),
   };
 }
 

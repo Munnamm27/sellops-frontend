@@ -12,6 +12,7 @@ import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { PasswordPage } from "./pages/PasswordPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { RolesMatrixPage } from "./pages/RolesMatrixPage";
+import { StockPage } from "./pages/StockPage";
 import { UsersPage } from "./pages/UsersPage";
 
 /** Stands in for menu entries whose page is not built yet. */
@@ -44,6 +45,7 @@ export function App() {
           <Route index element={<HomePage />} />
           <Route path="/inventory/products" element={<ProductsPage />} />
           <Route path="/inventory/categories" element={<CategoriesPage />} />
+          <Route path="/inventory/stock" element={<StockPage />} />
           <Route path="/team/users" element={<UsersPage />} />
           <Route path="/team/roles" element={<RolesMatrixPage />} />
           <Route path="/platform/organizations" element={<OrganizationsPage />} />

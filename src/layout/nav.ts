@@ -19,7 +19,7 @@ export const sections: NavSection[] = [
     items: [
       { label: "Products", to: "/inventory/products", permission: "product.view" },
       { label: "Categories", to: "/inventory/categories", permission: "category.view" },
-      { label: "Stock", to: "/inventory/stock" },
+      { label: "Stock", to: "/inventory/stock", permission: "stock.view" },
     ],
   },
   {
