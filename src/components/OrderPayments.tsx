@@ -21,11 +21,19 @@ const approval: Record<Payment["status"], { label: string; tone: BadgeTone }> = 
   rejected: { label: "Rejected", tone: "danger" },
 };
 
+type Action = "approve" | "reject" | "remove";
+
+const prompts: Record<Action, { title: string; button: string; message: (payment: string) => string }> = {
+  approve: { title: "Approve payment", button: "Approve", message: (p) => `Approve the ${p}? It will count as paid.` },
+  reject: { title: "Reject payment", button: "Reject", message: (p) => `Reject the ${p}? It will not count as paid.` },
+  remove: { title: "Remove payment", button: "Remove", message: (p) => `Remove the ${p}? Use this only if it was recorded by mistake.` },
+};
+
 export function OrderPayments({ order, permissions }: { order: Order; permissions: string[] }) {
   const can = (code: string) => permissions.includes(code);
   /** "new" while adding */
   const [editing, setEditing] = useState<Payment | "new" | null>(null);
-  const [confirming, setConfirming] = useState<{ action: "reject" | "remove"; payment: Payment } | null>(null);
+  const [confirming, setConfirming] = useState<{ action: Action; payment: Payment } | null>(null);
   const [approve, approving] = useApprovePaymentMutation();
   const [reject, rejecting] = useRejectPaymentMutation();
   const [remove, removing] = useRemovePaymentMutation();
@@ -89,8 +97,7 @@ export function OrderPayments({ order, permissions }: { order: Order; permission
                       size="sm"
                       icon={<Check size={14} />}
                       aria-label={`Approve ${name}`}
-                      disabled={approving.isLoading}
-                      onClick={() => approve({ order: order.uuid, uuid: payment.uuid })}
+                      onClick={() => setConfirming({ action: "approve", payment })}
                     >
                       Approve
                     </Button>
@@ -128,19 +135,19 @@ export function OrderPayments({ order, permissions }: { order: Order; permission
       )}
       <ConfirmDialog
         open={Boolean(confirming)}
-        title={confirming?.action === "reject" ? "Reject payment" : "Remove payment"}
+        title={confirming ? prompts[confirming.action].title : ""}
         message={
           confirming
-            ? confirming.action === "reject"
-              ? `Reject the ${confirming.payment.method_name} payment of ${taka(confirming.payment.amount)}? It will not count as paid.`
-              : `Remove the ${confirming.payment.method_name} payment of ${taka(confirming.payment.amount)}? Use this only if it was recorded by mistake.`
+            ? prompts[confirming.action].message(`${confirming.payment.method_name} payment of ${taka(confirming.payment.amount)}`)
             : ""
         }
-        confirmLabel={confirming?.action === "reject" ? "Reject" : "Remove"}
-        loading={rejecting.isLoading || removing.isLoading}
+        confirmLabel={confirming ? prompts[confirming.action].button : ""}
+        confirmVariant={confirming?.action === "approve" ? "create" : "danger"}
+        loading={approving.isLoading || rejecting.isLoading || removing.isLoading}
         onConfirm={async () => {
           const { action, payment } = confirming!;
-          await (action === "reject" ? reject : remove)({ order: order.uuid, uuid: payment.uuid });
+          const run = { approve, reject, remove }[action];
+          await run({ order: order.uuid, uuid: payment.uuid });
           setConfirming(null);
         }}
         onClose={() => setConfirming(null)}

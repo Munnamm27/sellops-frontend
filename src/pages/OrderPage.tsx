@@ -4,14 +4,14 @@ import { Link, useOutletContext, useParams } from "react-router";
 import { OrderPayments } from "../components/OrderPayments";
 import { orderNumber, statuses, taka, Totals } from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
-import { Alert, Badge, Button, Card, Spinner } from "../components/ui";
+import { Alert, Badge, Button, Card, ConfirmDialog, Spinner } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
-import { useGetOrderQuery, useSetOrderStatusMutation } from "../features/orders/ordersApi";
+import { useGetOrderQuery, useSetOrderStatusMutation, type OrderStatus } from "../features/orders/ordersApi";
 import { errorMessage } from "../services/errorMessage";
 
 export function OrderPage() {
   const { uuid = "" } = useParams();
-  // a new key per order, so one order's confirm step or error never shows on another
+  // a new key per order, so one order's dialog or error never shows on another
   return <OrderView key={uuid} uuid={uuid} />;
 }
 
@@ -20,7 +20,8 @@ function OrderView({ uuid }: { uuid: string }) {
   const canView = me.permissions.includes("order.view");
   const { data: order, error } = useGetOrderQuery(uuid, { skip: !canView });
   const [setStatus, change] = useSetOrderStatusMutation();
-  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  /** the status the user is being asked about */
+  const [asking, setAsking] = useState<OrderStatus | null>(null);
 
   if (!canView) return <Alert tone="warning">You do not have permission to view orders.</Alert>;
 
@@ -45,6 +46,8 @@ function OrderView({ uuid }: { uuid: string }) {
     return step && me.permissions.includes(step.permission) ? [{ next, ...step }] : [];
   });
 
+  const asked = steps.find((step) => step.next === asking);
+
   return (
     <div className="flex flex-col gap-6">
       {back}
@@ -59,27 +62,30 @@ function OrderView({ uuid }: { uuid: string }) {
       />
 
       {change.error && <Alert tone="danger">{errorMessage(change.error)}</Alert>}
-      {confirmingCancel && steps.some((step) => step.next === "cancelled") && (
-        <Alert tone="warning">Cancel this order? Its items go back into available stock. This cannot be undone.</Alert>
-      )}
       {steps.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {steps.map(({ next, button, endpoint }) => (
-            <Button
-              key={next}
-              variant={next === "cancelled" ? (confirmingCancel ? "danger" : "outline") : "primary"}
-              disabled={change.isLoading}
-              onClick={() => {
-                if (next === "cancelled" && !confirmingCancel) return setConfirmingCancel(true);
-                setConfirmingCancel(false);
-                setStatus({ uuid: order.uuid, action: endpoint });
-              }}
-            >
-              {next === "cancelled" && confirmingCancel ? "Yes, cancel it" : button}
+          {steps.map(({ next, button }) => (
+            <Button key={next} variant={next === "cancelled" ? "outline" : "primary"} disabled={change.isLoading} onClick={() => setAsking(next)}>
+              {button}
             </Button>
           ))}
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(asked)}
+        title={asked?.button ?? ""}
+        message={asked?.confirm ?? ""}
+        confirmLabel={asked?.next === "cancelled" ? "Yes, cancel it" : asked?.button}
+        confirmVariant={asked?.next === "cancelled" ? "danger" : "primary"}
+        // "Cancel" would be ambiguous next to "cancel the order"
+        cancelLabel="Go back"
+        loading={change.isLoading}
+        onConfirm={async () => {
+          await setStatus({ uuid: order.uuid, action: asked!.endpoint });
+          setAsking(null);
+        }}
+        onClose={() => setAsking(null)}
+      />
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
         <Card title="Items" className="text-[13px] lg:col-span-2">

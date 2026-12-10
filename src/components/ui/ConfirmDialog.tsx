@@ -1,4 +1,4 @@
-import { Button } from "./Button";
+import { Button, type ButtonProps } from "./Button";
 import { Modal } from "./Modal";
 
 type Props = {
@@ -6,12 +6,14 @@ type Props = {
   title: string;
   message: string;
   confirmLabel?: string;
+  confirmVariant?: ButtonProps["variant"];
+  cancelLabel?: string;
   loading?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 };
 
-export function ConfirmDialog({ open, title, message, confirmLabel = "Delete", loading, onConfirm, onClose }: Props) {
+export function ConfirmDialog({ open, title, message, confirmLabel = "Delete", confirmVariant = "danger", cancelLabel = "Cancel", loading, onConfirm, onClose }: Props) {
   return (
     <Modal
       open={open}
@@ -20,9 +22,9 @@ export function ConfirmDialog({ open, title, message, confirmLabel = "Delete", l
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {cancelLabel}
           </Button>
-          <Button variant="danger" loading={loading} onClick={onConfirm}>
+          <Button variant={confirmVariant} loading={loading} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>

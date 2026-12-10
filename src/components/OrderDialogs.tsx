@@ -8,18 +8,23 @@ import { FormModal } from "./FormModal";
 import { Alert, IconButton, Input, Select, Textarea, type BadgeTone } from "./ui";
 
 /** `step` is how an order gets into this status: the button, its endpoint and the permission it needs. */
-type StatusInfo = { label: string; tone: BadgeTone; step?: { button: string; endpoint: string; permission: string } };
+type StatusInfo = { label: string; tone: BadgeTone; step?: { button: string; endpoint: string; permission: string; confirm: string } };
 
 export const statuses: Record<OrderStatus, StatusInfo> = {
   placed: { label: "Placed", tone: "info" },
-  confirmed: { label: "Confirmed", tone: "purple", step: { button: "Confirm order", endpoint: "confirm", permission: "order.confirm" } },
+  confirmed: { label: "Confirmed", tone: "purple", step: { button: "Confirm order", endpoint: "confirm", permission: "order.confirm", confirm: "Mark this order as confirmed?" } },
   send_to_delivery: {
     label: "Sent to delivery",
     tone: "warning",
-    step: { button: "Send to delivery", endpoint: "send-to-delivery", permission: "order.send_to_delivery" },
+    step: {
+      button: "Send to delivery",
+      endpoint: "send-to-delivery",
+      permission: "order.send_to_delivery",
+      confirm: "Send this order to delivery? Its items will be taken out of stock.",
+    },
   },
-  delivered: { label: "Delivered", tone: "success", step: { button: "Mark delivered", endpoint: "deliver", permission: "order.deliver" } },
-  cancelled: { label: "Cancelled", tone: "danger", step: { button: "Cancel order", endpoint: "cancel", permission: "order.cancel" } },
+  delivered: { label: "Delivered", tone: "success", step: { button: "Mark delivered", endpoint: "deliver", permission: "order.deliver", confirm: "Mark this order as delivered? This cannot be undone." } },
+  cancelled: { label: "Cancelled", tone: "danger", step: { button: "Cancel order", endpoint: "cancel", permission: "order.cancel", confirm: "Cancel this order? Its items go back into available stock. This cannot be undone." } },
 };
 
 export const paymentStatuses: Record<PaymentStatus, { label: string; tone: BadgeTone }> = {
