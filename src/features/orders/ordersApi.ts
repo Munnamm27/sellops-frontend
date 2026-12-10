@@ -58,7 +58,10 @@ export type DeliveryCharges = {
   districts: Array<{ district: string; charge: string | null }>;
 };
 
-type ListParams = { page: number; limit: number; search?: string; status?: OrderStatus };
+/** needs_approval: has a payment waiting for approval; to_collect: delivered, money not yet recorded */
+export type PaymentQueue = "needs_approval" | "to_collect";
+
+type ListParams = { page: number; limit: number; search?: string; status?: OrderStatus; payment?: PaymentQueue };
 
 export const ordersApi = baseApi.injectEndpoints({
   endpoints: (build) => ({

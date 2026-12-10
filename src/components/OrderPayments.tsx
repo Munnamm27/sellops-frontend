@@ -23,7 +23,7 @@ const approval: Record<Payment["status"], { label: string; tone: BadgeTone }> = 
 
 type Action = "approve" | "reject" | "remove";
 
-const prompts: Record<Action, { title: string; button: string; message: (payment: string) => string }> = {
+export const prompts: Record<Action, { title: string; button: string; message: (payment: string) => string }> = {
   approve: {
     title: "Approve payment",
     button: "Approve",
