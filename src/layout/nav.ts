@@ -28,6 +28,7 @@ export const sections: NavSection[] = [
     items: [
       { label: "All orders", to: "/orders", permission: "order.view" },
       { label: "Delivery charges", to: "/orders/delivery-charges", permission: "order.view" },
+      { label: "Payment methods", to: "/orders/payment-methods", permission: "order.view" },
       { label: "Returns", to: "/orders/returns" },
     ],
   },

@@ -1,6 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useCreateOrderMutation, useGetDeliveryChargesQuery, type Order, type OrderStatus } from "../features/orders/ordersApi";
+import { useCreateOrderMutation, useGetDeliveryChargesQuery, type Order, type OrderStatus, type PaymentStatus } from "../features/orders/ordersApi";
 import { useGetProductsQuery } from "../features/products/productsApi";
 import { formValues } from "../lib/formValues";
 import { errorMessage } from "../services/errorMessage";
@@ -20,6 +20,12 @@ export const statuses: Record<OrderStatus, StatusInfo> = {
   },
   delivered: { label: "Delivered", tone: "success", step: { button: "Mark delivered", endpoint: "deliver", permission: "order.deliver" } },
   cancelled: { label: "Cancelled", tone: "danger", step: { button: "Cancel order", endpoint: "cancel", permission: "order.cancel" } },
+};
+
+export const paymentStatuses: Record<PaymentStatus, { label: string; tone: BadgeTone }> = {
+  unpaid: { label: "Unpaid", tone: "neutral" },
+  partial: { label: "Part paid", tone: "warning" },
+  paid: { label: "Paid", tone: "success" },
 };
 
 export const taka = (amount: string | number) =>

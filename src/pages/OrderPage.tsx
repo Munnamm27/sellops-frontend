@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
+import { OrderPayments } from "../components/OrderPayments";
 import { orderNumber, statuses, taka, Totals } from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Badge, Button, Card, Spinner } from "../components/ui";
@@ -98,7 +99,7 @@ function OrderView({ uuid }: { uuid: string }) {
           <Totals subtotal={order.subtotal} charge={order.delivery_charge} total={order.total} />
         </Card>
 
-        <Card title="Customer and delivery" className="text-[13px]">
+        <Card title="Customer and delivery" className="text-[13px] lg:row-span-2">
           <p className="font-medium text-heading">{order.customer_name}</p>
           <p>
             <a href={`tel:${order.customer_phone}`} className="text-brand-dark hover:underline">
@@ -111,6 +112,8 @@ function OrderView({ uuid }: { uuid: string }) {
           </p>
           {order.note && <p className="mt-3 text-ink-secondary">Note: {order.note}</p>}
         </Card>
+
+        <OrderPayments order={order} permissions={me.permissions} />
       </div>
     </div>
   );

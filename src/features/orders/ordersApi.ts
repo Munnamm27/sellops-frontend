@@ -3,6 +3,8 @@ import type { PageMeta } from "../../services/types";
 
 export type OrderStatus = "placed" | "confirmed" | "send_to_delivery" | "delivered" | "cancelled";
 
+export type PaymentStatus = "unpaid" | "partial" | "paid";
+
 export type Order = {
   uuid: string;
   customer_name: string;
@@ -17,6 +19,19 @@ export type Order = {
   delivery_charge: string;
   total: string;
   items: Array<{ uuid: string; product_name: string; variant_name: string; unit_price: string; quantity: number; line_total: string }>;
+  paid: string;
+  due: string;
+  payment_status: PaymentStatus;
+  payments: Array<{
+    uuid: string;
+    method_name: string;
+    amount: string;
+    transaction_id: string | null;
+    phone: string | null;
+    note: string | null;
+    created_by: string;
+    created_at: string;
+  }>;
   created_by: string;
   created_at: string;
 };

@@ -1,7 +1,7 @@
 import { Eye, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router";
-import { NewOrder, orderNumber, statuses, taka } from "../components/OrderDialogs";
+import { NewOrder, orderNumber, paymentStatuses, statuses, taka } from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Badge, Button, Input, Pagination, Select, Table } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
@@ -95,6 +95,10 @@ export function OrdersPage() {
             { header: "Deliver to", cell: (order) => `${order.thana}, ${order.district}` },
             { header: "Items", numeric: true, cell: (order) => order.items.reduce((sum, item) => sum + item.quantity, 0) },
             { header: "Total", numeric: true, cell: (order) => taka(order.total) },
+            {
+              header: "Payment",
+              cell: (order) => <Badge tone={paymentStatuses[order.payment_status].tone}>{paymentStatuses[order.payment_status].label}</Badge>,
+            },
             {
               header: "Status",
               cell: (order) => (
