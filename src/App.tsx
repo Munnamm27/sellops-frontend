@@ -10,6 +10,7 @@ import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyOrganizationPage } from "./pages/MyOrganizationPage";
 import { OrderPage } from "./pages/OrderPage";
+import { NewOrderPage } from "./pages/NewOrderPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { PasswordPage } from "./pages/PasswordPage";
@@ -55,6 +56,7 @@ export function App() {
           <Route path="/orders/payment-methods" element={<PaymentMethodsPage />} />
           {/* without this, "returns" would be read as an order uuid */}
           <Route path="/orders/returns" element={<Placeholder />} />
+          <Route path="/orders/new" element={<NewOrderPage />} />
           <Route path="/orders/:uuid" element={<OrderPage />} />
           <Route path="/team/users" element={<UsersPage />} />
           <Route path="/team/roles" element={<RolesMatrixPage />} />

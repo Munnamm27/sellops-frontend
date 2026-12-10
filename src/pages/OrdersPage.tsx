@@ -1,7 +1,7 @@
 import { Eye, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import { Link, useOutletContext } from "react-router";
-import { NewOrder, orderNumber, paymentStatuses, statuses, taka } from "../components/OrderDialogs";
+import { Link, useNavigate, useOutletContext } from "react-router";
+import { orderNumber, paymentStatuses, statuses, taka } from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Badge, Button, Input, Pagination, Select, Table } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
@@ -14,7 +14,7 @@ export function OrdersPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<OrderStatus | "">("");
-  const [creating, setCreating] = useState(false);
+  const navigate = useNavigate();
   const orders = useGetOrdersQuery(
     { page, limit: 10, ...(search && { search }), ...(status && { status }) },
     { skip: !can("order.view") },
@@ -31,7 +31,7 @@ export function OrdersPage() {
           // picking items needs the product list
           can("order.create") &&
           can("product.view") && (
-            <Button variant="create" icon={<Plus size={15} />} onClick={() => setCreating(true)}>
+            <Button variant="create" icon={<Plus size={15} />} onClick={() => navigate("/orders/new")}>
               New order
             </Button>
           )
@@ -131,7 +131,6 @@ export function OrdersPage() {
       )}
       {orders.data && orders.data.meta.totalPages > 1 && <Pagination meta={orders.data.meta} onPageChange={setPage} />}
 
-      {creating && <NewOrder onClose={() => setCreating(false)} />}
     </div>
   );
 }
