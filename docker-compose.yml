@@ -9,5 +9,5 @@ services:
         VITE_AI_GATEWAY_URL: ${VITE_AI_GATEWAY_URL:?set VITE_AI_GATEWAY_URL in .env}
         VITE_USD_TO_BDT: ${VITE_USD_TO_BDT:-124}
     ports:
-      - "8080:80"
+      - "5002:80"
     restart: unless-stopped
