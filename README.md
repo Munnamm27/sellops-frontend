@@ -9,6 +9,8 @@ npm run dev              # http://localhost:5173
 npm run build            # type check and production build
 ```
 
+Or with Docker: set the public `VITE_API_URL` and `VITE_AI_GATEWAY_URL` in `.env`, then `docker compose up -d --build` (nginx on port 8080). The URLs are baked in at build time: rebuild after changing them.
+
 ## Layout
 
 ```
