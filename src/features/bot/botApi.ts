@@ -16,16 +16,17 @@ export type BotDebug = {
 /** photos: links to product photos sent after the replies, as Messenger would show them */
 export type BotAnswer = { replies: string[]; photos: string[]; debug: BotDebug | null };
 
-export async function askBot(pageId: string, senderId: string, text: string, imageUrl?: string): Promise<BotAnswer> {
-  // a photo goes as a Messenger image attachment, so the agent sees exactly what Facebook would send
-  const message = { ...(text && { text }), ...(imageUrl && { attachments: [{ type: "image", payload: { url: imageUrl } }] }) };
-  const event = { sender: { id: senderId }, recipient: { id: pageId }, message };
+/** Several texts are sent as quick separate messages, which the agent answers together. */
+export async function askBot(pageId: string, senderId: string, texts: string[], imageUrl?: string): Promise<BotAnswer> {
+  // a photo goes as a Messenger image attachment, its own message, as Facebook sends it
+  const messages = [...(imageUrl ? [{ attachments: [{ type: "image", payload: { url: imageUrl } }] }] : []), ...texts.map((text) => ({ text }))];
+  const events = messages.map((message) => ({ sender: { id: senderId }, recipient: { id: pageId }, message }));
   let response: Response;
   try {
     response = await fetch(`${GATEWAY}/webhook`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ object: "playground", entry: [{ id: pageId, messaging: [event] }] }),
+      body: JSON.stringify({ object: "playground", entry: [{ id: pageId, messaging: events }] }),
     });
   } catch {
     throw new Error(`Cannot reach the AI gateway at ${GATEWAY}. Is it running?`);

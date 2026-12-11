@@ -2,7 +2,7 @@ import { Bot, ImagePlus, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useOutletContext } from "react-router";
 import { PageHeader } from "../components/PageHeader";
-import { Alert, Badge, Button, Card, EmptyState, IconButton, Select, Spinner, Textarea } from "../components/ui";
+import { Alert, Badge, Button, Card, Checkbox, EmptyState, IconButton, Select, Spinner, Textarea } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
 import { askBot, type BotDebug } from "../features/bot/botApi";
 import { useUploadChatPhotoMutation } from "../features/conversations/conversationsApi";
@@ -48,6 +48,8 @@ export function TestChatPage() {
   const [lines, setLines] = useState<Line[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  // each line goes as its own quick message, the way customers often type
+  const [burst, setBurst] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   // the photo the "customer" is about to send, and a local preview of it
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
@@ -70,7 +72,16 @@ export function TestChatPage() {
     const text = draft.trim();
     if ((!text && !photo) || !page || sending) return;
     const sent = photo;
-    add({ from: "customer", text, image: sent?.preview });
+    const texts = burst
+      ? text
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+      : text
+        ? [text]
+        : [];
+    if (sent) add({ from: "customer", text: "", image: sent.preview });
+    texts.forEach((line) => add({ from: "customer", text: line }));
     setDraft("");
     setPhoto(null);
     setFailure(null);
@@ -78,7 +89,7 @@ export function TestChatPage() {
     try {
       // the AI downloads the photo from storage, the way it downloads a Messenger photo from Facebook
       const imageUrl = sent ? (await uploadPhoto(sent.file).unwrap()).image_url : undefined;
-      const answer = await askBot(page, customer, text, imageUrl);
+      const answer = await askBot(page, customer, texts, imageUrl);
       if (answer.replies.length === 0) add({ from: "silent", text: "No reply: a person has this chat.", debug: answer.debug });
       answer.replies.forEach((reply, i) => add({ from: "bot", text: reply, debug: i === answer.replies.length - 1 ? answer.debug : null }));
       answer.photos.forEach((url) => add({ from: "bot", text: "", image: url }));
@@ -141,6 +152,14 @@ export function TestChatPage() {
                 value={page}
                 onChange={(event) => restart(event.target.value)}
                 options={pages.data.map((p) => ({ value: p.page_id, label: p.name }))}
+              />
+            </div>
+            <div className="pb-1.5">
+              <Checkbox
+                label="Send each line as its own message"
+                description="Tests quick messages, which the agent answers together."
+                checked={burst}
+                onChange={(event) => setBurst(event.target.checked)}
               />
             </div>
             <p className="pb-1.5 text-xs text-ink-secondary">
