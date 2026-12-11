@@ -9,6 +9,10 @@ export type Conversation = Usage & {
   channel: "messenger" | "playground";
   customer_name: string | null;
   customer_phone: string | null;
+  /** the name on the customer's Facebook profile */
+  profile_name: string | null;
+  /** the AI placed an order in this chat */
+  has_order: boolean;
   last_message: string | null;
   last_message_at: string;
 };

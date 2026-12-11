@@ -19,7 +19,15 @@ const PAGE = 50;
 // new messages show up without a reload
 const REFRESH_MS = 15_000;
 
-const customerName = (c: Conversation) => c.customer_name || `Customer …${c.sender_id.slice(-4)}`;
+// the Facebook name is who is chatting; the order's name may be someone else (a gift)
+const knownName = (c: Conversation) => c.profile_name || c.customer_name;
+const customerName = (c: Conversation) => knownName(c) || `Customer …${c.sender_id.slice(-4)}`;
+
+const Ordered = () => (
+  <Badge tone="success" dot>
+    Ordered
+  </Badge>
+);
 const tokens = (n: number) => n.toLocaleString();
 // shortcut: one fixed rate, set at build time; the backend stores USD, as the AI provider bills it
 const USD_TO_BDT = Number(import.meta.env.VITE_USD_TO_BDT ?? 124);
@@ -56,10 +64,13 @@ function ConversationRow({ conversation, active, onOpen }: { conversation: Conve
         aria-current={active || undefined}
         className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-hover", active && "bg-hover")}
       >
-        <Avatar name={conversation.customer_name || "Customer"} />
+        <Avatar name={knownName(conversation) || "Customer"} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[13px] font-medium text-heading">{customerName(conversation)}</span>
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span className="truncate text-[13px] font-medium text-heading">{customerName(conversation)}</span>
+              {conversation.has_order && <Ordered />}
+            </span>
             <span className="shrink-0 text-[11px] text-ink-secondary">{since(conversation.last_message_at)}</span>
           </span>
           <span className="flex items-baseline justify-between gap-2">
@@ -138,13 +149,23 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack: 
         <button type="button" onClick={onBack} aria-label="Back to chats" className="rounded-lg p-1 text-ink-secondary hover:bg-hover md:hidden">
           <ArrowLeft size={18} />
         </button>
-        <Avatar name={conversation.customer_name || "Customer"} />
+        <Avatar name={knownName(conversation) || "Customer"} />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 truncate text-[13px] font-semibold text-heading">
             {customerName(conversation)}
+            {conversation.has_order && <Ordered />}
             {conversation.channel === "playground" && <Badge>Test chat</Badge>}
           </p>
-          <p className="truncate text-xs text-ink-secondary">{[conversation.customer_phone, conversation.page.name].filter(Boolean).join(" · ")}</p>
+          <p className="truncate text-xs text-ink-secondary">
+            {" "}
+            {[
+              conversation.profile_name && conversation.customer_name !== conversation.profile_name && conversation.customer_name,
+              conversation.customer_phone,
+              conversation.page.name,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         </div>
         <div className="text-right">
           <p className="text-[11px] text-ink-secondary">AI cost</p>
