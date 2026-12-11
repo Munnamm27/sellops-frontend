@@ -2,7 +2,7 @@ import { Bot, ImagePlus, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useOutletContext } from "react-router";
 import { PageHeader } from "../components/PageHeader";
-import { Alert, Badge, Button, Card, Checkbox, EmptyState, IconButton, Select, Spinner, Textarea } from "../components/ui";
+import { Alert, Badge, Button, Card, EmptyState, IconButton, Select, Spinner, Textarea } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
 import { askBot, type BotDebug } from "../features/bot/botApi";
 import { useUploadChatPhotoMutation } from "../features/conversations/conversationsApi";
@@ -11,6 +11,13 @@ import { cn } from "../lib/cn";
 import { errorMessage } from "../services/errorMessage";
 
 type Line = { id: number; from: "customer" | "bot" | "silent"; text: string; image?: string; debug?: BotDebug | null };
+
+// the AI's MESSAGE_QUIET_SECONDS and MESSAGE_MAX_WAIT_SECONDS: quick messages are answered together, like on Messenger
+const QUIET_MS = 3000;
+const MAX_WAIT_MS = 10000;
+
+/** Messages sent but not yet answered; the newest photo wins, as in the AI. */
+type Burst = { texts: string[]; photo?: Promise<string>; started: number };
 
 const newCustomer = () => `test-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -48,8 +55,10 @@ export function TestChatPage() {
   const [lines, setLines] = useState<Line[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  // each line goes as its own quick message, the way customers often type
-  const [burst, setBurst] = useState(false);
+  const [waiting, setWaiting] = useState(false); // messages sent, the agent is waiting for more
+  const burst = useRef<Burst | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const answering = useRef<Promise<void>>(Promise.resolve()); // one answer at a time, in order
   const [failure, setFailure] = useState<string | null>(null);
   // the photo the "customer" is about to send, and a local preview of it
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
@@ -61,43 +70,55 @@ export function TestChatPage() {
   // braces: newer browsers return a Promise from scrollIntoView, which React would take for a cleanup function
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
-  }, [lines, sending]);
+  }, [lines, sending, waiting]);
 
   if (!allowed) return <Alert tone="warning">You do not have permission to view Facebook pages.</Alert>;
 
   const add = (line: Omit<Line, "id">) => setLines((current) => [...current, { ...line, id: current.length }]);
 
-  async function send(event?: FormEvent) {
+  function send(event?: FormEvent) {
     event?.preventDefault();
     const text = draft.trim();
-    if ((!text && !photo) || !page || sending) return;
-    const sent = photo;
-    const texts = burst
-      ? text
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean)
-      : text
-        ? [text]
-        : [];
-    if (sent) add({ from: "customer", text: "", image: sent.preview });
-    texts.forEach((line) => add({ from: "customer", text: line }));
+    if ((!text && !photo) || !page) return;
+    const queued = (burst.current ??= { texts: [], started: Date.now() });
+    if (photo) {
+      add({ from: "customer", text: "", image: photo.preview });
+      // the AI downloads the photo from storage, the way it downloads a Messenger photo from Facebook
+      queued.photo = uploadPhoto(photo.file)
+        .unwrap()
+        .then((uploaded) => uploaded.image_url);
+    }
+    if (text) {
+      add({ from: "customer", text });
+      queued.texts.push(text);
+    }
     setDraft("");
     setPhoto(null);
     setFailure(null);
-    setSending(true);
-    try {
-      // the AI downloads the photo from storage, the way it downloads a Messenger photo from Facebook
-      const imageUrl = sent ? (await uploadPhoto(sent.file).unwrap()).image_url : undefined;
-      const answer = await askBot(page, customer, texts, imageUrl);
-      if (answer.replies.length === 0) add({ from: "silent", text: "No reply: a person has this chat.", debug: answer.debug });
-      answer.replies.forEach((reply, i) => add({ from: "bot", text: reply, debug: i === answer.replies.length - 1 ? answer.debug : null }));
-      answer.photos.forEach((url) => add({ from: "bot", text: "", image: url }));
-    } catch (error) {
-      setFailure(error instanceof Error ? error.message : errorMessage(error));
-    } finally {
-      setSending(false);
-    }
+    setWaiting(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(answer, Math.max(0, Math.min(QUIET_MS, queued.started + MAX_WAIT_MS - Date.now())));
+  }
+
+  function answer() {
+    const queued = burst.current;
+    burst.current = null;
+    setWaiting(false);
+    if (!queued) return;
+    answering.current = answering.current.then(async () => {
+      setSending(true);
+      try {
+        const imageUrl = queued.photo ? await queued.photo : undefined;
+        const reply = await askBot(page, customer, queued.texts, imageUrl);
+        if (reply.replies.length === 0) add({ from: "silent", text: "No reply: a person has this chat.", debug: reply.debug });
+        reply.replies.forEach((text, i) => add({ from: "bot", text, debug: i === reply.replies.length - 1 ? reply.debug : null }));
+        reply.photos.forEach((url) => add({ from: "bot", text: "", image: url }));
+      } catch (error) {
+        setFailure(error instanceof Error ? error.message : errorMessage(error));
+      } finally {
+        setSending(false);
+      }
+    });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -109,6 +130,9 @@ export function TestChatPage() {
   }
 
   function restart(nextPage = page) {
+    window.clearTimeout(timer.current);
+    burst.current = null;
+    setWaiting(false);
     setPageId(nextPage);
     setCustomer(newCustomer());
     setLines([]);
@@ -154,14 +178,6 @@ export function TestChatPage() {
                 options={pages.data.map((p) => ({ value: p.page_id, label: p.name }))}
               />
             </div>
-            <div className="pb-1.5">
-              <Checkbox
-                label="Send each line as its own message"
-                description="Tests quick messages, which the agent answers together."
-                checked={burst}
-                onChange={(event) => setBurst(event.target.checked)}
-              />
-            </div>
             <p className="pb-1.5 text-xs text-ink-secondary">
               Chatting as <span className="font-mono text-ink">{customer}</span>
             </p>
@@ -171,6 +187,8 @@ export function TestChatPage() {
             {lines.length === 0 && (
               <p className="pt-10 text-center text-[13px] text-ink-secondary">
                 Try “watch ache?”, “ekta watch nibo”, “amar order kothay?” or “manush er sathe kotha bolte chai”.
+                <br />
+                Send several quick messages, as customers do: the agent answers them together once you pause for 3 seconds.
               </p>
             )}
             {lines.map((line) => (
@@ -202,9 +220,9 @@ export function TestChatPage() {
                 </div>
               </div>
             ))}
-            {sending && (
+            {(sending || waiting) && (
               <div className="flex items-center gap-2 text-xs text-ink-secondary">
-                <Spinner /> The agent is replying…
+                <Spinner /> {sending ? "The agent is replying…" : "Waiting for more messages…"}
               </div>
             )}
             <div ref={bottom} />
@@ -227,7 +245,7 @@ export function TestChatPage() {
           <form onSubmit={send} className="flex items-end gap-2 border-t border-line px-4 py-3">
             {/* accept image/* lets phones offer the camera as well as the gallery */}
             <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(event) => pick(event.target.files?.[0])} />
-            <IconButton label="Send a photo" className="mb-1" onClick={() => picker.current?.click()} disabled={sending}>
+            <IconButton label="Send a photo" className="mb-1" onClick={() => picker.current?.click()}>
               <ImagePlus size={18} />
             </IconButton>
             <div className="flex-1">
@@ -240,7 +258,7 @@ export function TestChatPage() {
                 placeholder="Write as the customer… (Enter to send)"
               />
             </div>
-            <Button type="submit" icon={<Send size={14} />} loading={sending} disabled={!draft.trim() && !photo}>
+            <Button type="submit" icon={<Send size={14} />} disabled={!draft.trim() && !photo}>
               Send
             </Button>
           </form>
