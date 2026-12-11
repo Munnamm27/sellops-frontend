@@ -1,4 +1,4 @@
-import { ArrowLeft, MessagesSquare, Search } from "lucide-react";
+import { ArrowLeft, MessagesSquare, Mic, Search } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import { PageHeader } from "../components/PageHeader";
@@ -99,6 +99,11 @@ function Bubble({ message }: { message: ChatMessage }) {
         )}
         <div className={cn("mt-1 flex flex-wrap items-center gap-1.5", bot && "justify-end")}>
           <span className="text-[11px] text-ink-secondary">{time(message.created_at)}</span>
+          {message.voice && (
+            <Badge>
+              <Mic size={11} aria-hidden /> voice
+            </Badge>
+          )}
           {!bot && message.intent && <Badge tone="info">{message.intent}</Badge>}
           {message.order_uuid && (
             <Link to={`/orders/${message.order_uuid}`} className="rounded-md focus-visible:outline-2">

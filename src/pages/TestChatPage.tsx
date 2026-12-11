@@ -1,23 +1,25 @@
-import { Bot, ImagePlus, RotateCcw, Send, X } from "lucide-react";
+import { Bot, ImagePlus, Mic, RotateCcw, Send, Square, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useOutletContext } from "react-router";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Badge, Button, Card, EmptyState, IconButton, Select, Spinner, Textarea } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
-import { askBot, type BotDebug } from "../features/bot/botApi";
-import { useUploadChatPhotoMutation } from "../features/conversations/conversationsApi";
+import { askBot, type BotDebug, type BotPart } from "../features/bot/botApi";
+import { useUploadChatPhotoMutation, useUploadChatVoiceMutation } from "../features/conversations/conversationsApi";
 import { useGetFacebookPagesQuery } from "../features/facebookPages/facebookPagesApi";
 import { cn } from "../lib/cn";
 import { errorMessage } from "../services/errorMessage";
 
-type Line = { id: number; from: "customer" | "bot" | "silent"; text: string; image?: string; debug?: BotDebug | null };
+type Line = { id: number; from: "customer" | "bot" | "silent"; text: string; image?: string; audio?: string; debug?: BotDebug | null };
 
 // the AI's MESSAGE_QUIET_SECONDS and MESSAGE_MAX_WAIT_SECONDS: quick messages are answered together, like on Messenger
 const QUIET_MS = 3000;
 const MAX_WAIT_MS = 10000;
 
-/** Messages sent but not yet answered; the newest photo wins, as in the AI. */
-type Burst = { texts: string[]; photo?: Promise<string>; started: number };
+/** Messages sent but not yet answered, in order; photos and voice notes are still uploading. */
+type Burst = { parts: Promise<BotPart>[]; started: number };
+
+const canRecord = typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
 const newCustomer = () => `test-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -42,6 +44,7 @@ function Route({ debug }: { debug: BotDebug }) {
           a person has this chat
         </Badge>
       )}
+      {debug.heard && <p className="w-full text-xs text-ink-secondary italic">Heard: “{debug.heard}”</p>}
     </div>
   );
 }
@@ -63,6 +66,8 @@ export function TestChatPage() {
   // the photo the "customer" is about to send, and a local preview of it
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
   const [uploadPhoto] = useUploadChatPhotoMutation();
+  const [uploadVoice] = useUploadChatVoiceMutation();
+  const [recorder, setRecorder] = useState<MediaRecorder | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const page = pageId || pages.data?.[0]?.page_id || "";
@@ -76,28 +81,62 @@ export function TestChatPage() {
 
   const add = (line: Omit<Line, "id">) => setLines((current) => [...current, { ...line, id: current.length }]);
 
+  /** Shows the customer's message at once; the agent answers the burst once the customer pauses. */
+  function queue(line: Omit<Line, "id">, part: Promise<BotPart>) {
+    const queued = (burst.current ??= { parts: [], started: Date.now() });
+    add(line);
+    queued.parts.push(part);
+    setFailure(null);
+    setWaiting(true);
+    wait();
+  }
+
+  function wait() {
+    const queued = burst.current;
+    window.clearTimeout(timer.current);
+    if (queued) timer.current = window.setTimeout(answer, Math.max(0, Math.min(QUIET_MS, queued.started + MAX_WAIT_MS - Date.now())));
+  }
+
   function send(event?: FormEvent) {
     event?.preventDefault();
     const text = draft.trim();
     if ((!text && !photo) || !page) return;
-    const queued = (burst.current ??= { texts: [], started: Date.now() });
     if (photo) {
-      add({ from: "customer", text: "", image: photo.preview });
       // the AI downloads the photo from storage, the way it downloads a Messenger photo from Facebook
-      queued.photo = uploadPhoto(photo.file)
-        .unwrap()
-        .then((uploaded) => uploaded.image_url);
+      const uploaded = uploadPhoto(photo.file).unwrap();
+      queue(
+        { from: "customer", text: "", image: photo.preview },
+        uploaded.then(({ image_url }) => ({ image_url })),
+      );
     }
-    if (text) {
-      add({ from: "customer", text });
-      queued.texts.push(text);
-    }
+    if (text) queue({ from: "customer", text }, Promise.resolve({ text }));
     setDraft("");
     setPhoto(null);
-    setFailure(null);
-    setWaiting(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(answer, Math.max(0, Math.min(QUIET_MS, queued.started + MAX_WAIT_MS - Date.now())));
+  }
+
+  async function record() {
+    if (!page) return;
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      setFailure("The browser could not use the microphone. Allow microphone access for this site and try again.");
+      return;
+    }
+    const recording = new MediaRecorder(stream);
+    const chunks: Blob[] = [];
+    recording.ondataavailable = (event) => chunks.push(event.data);
+    recording.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      setRecorder(null);
+      const audio = new Blob(chunks, { type: recording.mimeType });
+      // the AI downloads the recording from storage and transcribes it, like a Messenger voice note
+      if (audio.size) queue({ from: "customer", text: "", audio: URL.createObjectURL(audio) }, uploadVoice(audio).unwrap());
+      else wait();
+    };
+    window.clearTimeout(timer.current); // a customer still recording is not finished
+    recording.start();
+    setRecorder(recording);
   }
 
   function answer() {
@@ -108,8 +147,7 @@ export function TestChatPage() {
     answering.current = answering.current.then(async () => {
       setSending(true);
       try {
-        const imageUrl = queued.photo ? await queued.photo : undefined;
-        const reply = await askBot(page, customer, queued.texts, imageUrl);
+        const reply = await askBot(page, customer, await Promise.all(queued.parts));
         if (reply.replies.length === 0) add({ from: "silent", text: "No reply: a person has this chat.", debug: reply.debug });
         reply.replies.forEach((text, i) => add({ from: "bot", text, debug: i === reply.replies.length - 1 ? reply.debug : null }));
         reply.photos.forEach((url) => add({ from: "bot", text: "", image: url }));
@@ -130,6 +168,12 @@ export function TestChatPage() {
   }
 
   function restart(nextPage = page) {
+    if (recorder) {
+      recorder.onstop = null; // a recording for the old customer is dropped
+      recorder.stop();
+      recorder.stream.getTracks().forEach((track) => track.stop());
+      setRecorder(null);
+    }
     window.clearTimeout(timer.current);
     burst.current = null;
     setWaiting(false);
@@ -194,6 +238,7 @@ export function TestChatPage() {
             {lines.map((line) => (
               <div key={line.id} className={cn("flex", line.from === "customer" ? "justify-end" : "justify-start")}>
                 <div className={cn("flex max-w-[80%] flex-col", line.from === "customer" ? "items-end" : "items-start")}>
+                  {line.audio && <audio controls src={line.audio} aria-label="Voice message from the customer" className="h-10" />}
                   {line.image && (
                     <a href={line.image} target="_blank" rel="noreferrer" className={cn(line.text && "mb-1")}>
                       <img
@@ -220,9 +265,9 @@ export function TestChatPage() {
                 </div>
               </div>
             ))}
-            {(sending || waiting) && (
+            {(sending || waiting || recorder) && (
               <div className="flex items-center gap-2 text-xs text-ink-secondary">
-                <Spinner /> {sending ? "The agent is replying…" : "Waiting for more messages…"}
+                <Spinner /> {recorder ? "Recording… press stop to send it" : sending ? "The agent is replying…" : "Waiting for more messages…"}
               </div>
             )}
             <div ref={bottom} />
@@ -248,6 +293,16 @@ export function TestChatPage() {
             <IconButton label="Send a photo" className="mb-1" onClick={() => picker.current?.click()}>
               <ImagePlus size={18} />
             </IconButton>
+            {canRecord &&
+              (recorder ? (
+                <IconButton label="Stop and send the voice message" className="mb-1 text-danger" onClick={() => recorder.stop()}>
+                  <Square size={16} fill="currentColor" />
+                </IconButton>
+              ) : (
+                <IconButton label="Record a voice message" className="mb-1" onClick={() => void record()}>
+                  <Mic size={18} />
+                </IconButton>
+              ))}
             <div className="flex-1">
               <Textarea
                 label="Message"

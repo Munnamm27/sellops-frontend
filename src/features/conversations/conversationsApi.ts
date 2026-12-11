@@ -18,6 +18,8 @@ export type ChatMessage = Usage & {
   role: "customer" | "bot";
   text: string | null;
   image_url: string | null;
+  /** a customer message sent as voice notes; text is what the AI heard */
+  voice: boolean;
   intent: string | null;
   model: string | null;
   /** set on the reply that placed an order */
@@ -46,6 +48,13 @@ export const conversationsApi = baseApi.injectEndpoints({
       providesTags: ["Conversation"],
     }),
     // the test chat's "customer" photo; returns a temporary link the AI can download
+    uploadChatVoice: build.mutation<{ audio_url: string }, Blob>({
+      query: (recording) => {
+        const body = new FormData();
+        body.append("file", recording, "voice");
+        return { url: "/conversations/voice", method: "POST", body };
+      },
+    }),
     uploadChatPhoto: build.mutation<{ image_url: string }, File>({
       query: (file) => {
         const body = new FormData();
@@ -56,4 +65,5 @@ export const conversationsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetConversationsQuery, useGetMessagesQuery, useGetConversationStatsQuery, useUploadChatPhotoMutation } = conversationsApi;
+export const { useGetConversationsQuery, useGetMessagesQuery, useGetConversationStatsQuery, useUploadChatPhotoMutation, useUploadChatVoiceMutation } =
+  conversationsApi;
