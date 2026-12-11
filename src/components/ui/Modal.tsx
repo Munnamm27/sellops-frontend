@@ -7,11 +7,13 @@ type Props = {
   onClose: () => void;
   title: string;
   footer?: ReactNode;
+  /** for long text, like a prompt editor */
+  wide?: boolean;
   children: ReactNode;
 };
 
 /** Native <dialog>: focus trapping and Escape come from the browser. */
-export function Modal({ open, onClose, title, footer, children }: Props) {
+export function Modal({ open, onClose, title, footer, wide = false, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -29,7 +31,7 @@ export function Modal({ open, onClose, title, footer, children }: Props) {
       onClose={onClose}
       // a click on the dialog element itself is a click on the backdrop
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl bg-card p-0 text-ink shadow-float backdrop:bg-black/30 backdrop:backdrop-blur-[2px]"
+      className={`m-auto ${wide ? "w-[min(48rem,calc(100vw-2rem))]" : "w-[min(32rem,calc(100vw-2rem))]"} rounded-2xl bg-card p-0 text-ink shadow-float backdrop:bg-black/30 backdrop:backdrop-blur-[2px]`}
     >
       {open && (
         <div>
