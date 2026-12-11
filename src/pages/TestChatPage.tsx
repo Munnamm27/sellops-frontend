@@ -39,11 +39,6 @@ function Route({ debug }: { debug: BotDebug }) {
           waiting for yes
         </Badge>
       )}
-      {debug.handed_off && (
-        <Badge tone="danger" dot>
-          a person has this chat
-        </Badge>
-      )}
       {debug.heard && <p className="w-full text-xs text-ink-secondary italic">Heard: “{debug.heard}”</p>}
     </div>
   );

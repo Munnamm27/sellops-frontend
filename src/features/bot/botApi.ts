@@ -4,13 +4,12 @@ const GATEWAY = import.meta.env.VITE_AI_GATEWAY_URL ?? "http://localhost:8001";
 
 /** How the agent handled one message. */
 export type BotDebug = {
-  /** router: a new turn; confirmation: the reply to an order summary; silent: a person has the chat */
+  /** router: a new turn; confirmation: the reply to an order summary; silent: the agent sent no reply */
   route: "router" | "confirmation" | "silent";
   intent: string | null;
   router_tier: string | null;
   confirmation: "YES" | "CHANGE" | "NO" | "OTHER" | null;
   waiting_for_yes: boolean;
-  handed_off: boolean;
   /** what the customer's voice notes were transcribed as */
   heard: string | null;
 };
