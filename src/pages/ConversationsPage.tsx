@@ -1,10 +1,11 @@
-import { ArrowLeft, MessagesSquare, Mic, Search } from "lucide-react";
+import { ArrowLeft, MessagesSquare, Mic, Search, Trash2 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router";
 import { PageHeader } from "../components/PageHeader";
-import { Alert, Avatar, Badge, Button, Card, EmptyState, Input, Spinner } from "../components/ui";
+import { Alert, Avatar, Badge, Button, Card, ConfirmDialog, EmptyState, IconButton, Input, Spinner } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
 import {
+  useDeleteConversationMutation,
   useGetConversationsQuery,
   useGetMessagesQuery,
   type ChatMessage,
@@ -130,7 +131,7 @@ function Bubble({ message }: { message: ChatMessage }) {
   );
 }
 
-function Thread({ conversation, onBack }: { conversation: Conversation; onBack: () => void }) {
+function Thread({ conversation, onBack, onDelete }: { conversation: Conversation; onBack: () => void; onDelete?: () => void }) {
   const [limit, setLimit] = useState(PAGE);
   const messages = useGetMessagesQuery({ uuid: conversation.uuid, limit }, { pollingInterval: REFRESH_MS });
   const log = useRef<HTMLDivElement>(null);
@@ -174,6 +175,11 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack: 
             {tokens(conversation.input_tokens)} in · {tokens(conversation.output_tokens)} out
           </p>
         </div>
+        {onDelete && (
+          <IconButton label="Delete chat history" tone="danger" onClick={onDelete}>
+            <Trash2 size={16} />
+          </IconButton>
+        )}
       </header>
 
       <div ref={log} role="log" aria-label="Messages" className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
@@ -204,6 +210,9 @@ export function ConversationsPage() {
   const allowed = me.permissions.includes("conversation.view");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Conversation | null>(null);
+  const [deleting, setDeleting] = useState<Conversation | null>(null);
+  const [failure, setFailure] = useState("");
+  const [remove, removing] = useDeleteConversationMutation();
   const list = useGetConversationsQuery({ limit: 100, ...(search && { search }) }, { skip: !allowed, pollingInterval: REFRESH_MS });
   // the list refreshes; show the open chat's latest totals
   const current = (open && list.data?.items.find((c) => c.uuid === open.uuid)) || open;
@@ -215,6 +224,7 @@ export function ConversationsPage() {
       <PageHeader title="Conversations" description="Every chat the AI agent has had with your customers, with what each reply cost." />
       <Scorecard />
       {list.error && <Alert tone="danger">{errorMessage(list.error)}</Alert>}
+      {failure && <Alert tone="danger">{failure}</Alert>}
 
       <Card className="flex h-[calc(100dvh-13rem)] min-h-[28rem] overflow-hidden !p-0">
         <aside aria-label="Chats" className={cn("flex w-full min-w-0 flex-col border-line md:w-80 md:border-r", current && "hidden md:flex")}>
@@ -247,7 +257,12 @@ export function ConversationsPage() {
         </aside>
 
         {current ? (
-          <Thread key={current.uuid} conversation={current} onBack={() => setOpen(null)} />
+          <Thread
+            key={current.uuid}
+            conversation={current}
+            onBack={() => setOpen(null)}
+            onDelete={me.permissions.includes("conversation.delete") ? () => setDeleting(current) : undefined}
+          />
         ) : (
           <div className="hidden flex-1 items-center justify-center p-6 md:flex">
             <EmptyState
@@ -258,6 +273,24 @@ export function ConversationsPage() {
           </div>
         )}
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Delete chat history"
+        message={`Delete the chat with ${deleting ? customerName(deleting) : ""}? It disappears from SellOps and the AI agent forgets it, including an order still waiting for a yes. If they write again, it starts as a new chat.`}
+        loading={removing.isLoading}
+        onConfirm={async () => {
+          setFailure("");
+          try {
+            await remove(deleting!.uuid).unwrap();
+            setOpen(null);
+          } catch (error) {
+            setFailure(errorMessage(error));
+          }
+          setDeleting(null);
+        }}
+        onClose={() => setDeleting(null)}
+      />
     </div>
   );
 }

@@ -51,6 +51,11 @@ export const conversationsApi = baseApi.injectEndpoints({
       query: (params) => ({ url: "/conversations/stats", params }),
       providesTags: ["Conversation"],
     }),
+    // hides the chat in SellOps and makes the AI agent start the customer over; nothing is erased
+    deleteConversation: build.mutation<{ message: string }, string>({
+      query: (uuid) => ({ url: `/conversations/${uuid}`, method: "DELETE" }),
+      invalidatesTags: ["Conversation"],
+    }),
     // the test chat's "customer" photo; returns a temporary link the AI can download
     uploadChatVoice: build.mutation<{ audio_url: string }, Blob>({
       query: (recording) => {
@@ -69,5 +74,11 @@ export const conversationsApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetConversationsQuery, useGetMessagesQuery, useGetConversationStatsQuery, useUploadChatPhotoMutation, useUploadChatVoiceMutation } =
-  conversationsApi;
+export const {
+  useDeleteConversationMutation,
+  useGetConversationsQuery,
+  useGetMessagesQuery,
+  useGetConversationStatsQuery,
+  useUploadChatPhotoMutation,
+  useUploadChatVoiceMutation,
+} = conversationsApi;
