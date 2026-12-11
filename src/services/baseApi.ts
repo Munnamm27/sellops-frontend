@@ -60,6 +60,7 @@ export const baseApi = createApi({
     "FacebookPage",
     "Conversation",
     "BotPrompt",
+    "Faq",
   ],
   endpoints: () => ({}),
 });

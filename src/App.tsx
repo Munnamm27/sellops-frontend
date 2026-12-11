@@ -13,6 +13,7 @@ import { OrderPage } from "./pages/OrderPage";
 import { NewOrderPage } from "./pages/NewOrderPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { PaymentsPage } from "./pages/PaymentsPage";
+import { FaqPage } from "./pages/FaqPage";
 import { BotPromptsPage } from "./pages/BotPromptsPage";
 import { TestChatPage } from "./pages/TestChatPage";
 import { ConversationsPage } from "./pages/ConversationsPage";
@@ -63,6 +64,7 @@ export function App() {
           <Route path="/orders/payments" element={<PaymentsPage />} />
           <Route path="/ai/conversations" element={<ConversationsPage />} />
           <Route path="/ai/test-chat" element={<TestChatPage />} />
+          <Route path="/ai/faq" element={<FaqPage />} />
           <Route path="/ai/prompts" element={<BotPromptsPage />} />
           <Route path="/orders/new" element={<NewOrderPage />} />
           <Route path="/orders/:uuid" element={<OrderPage />} />

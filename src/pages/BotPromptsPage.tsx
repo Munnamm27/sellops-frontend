@@ -11,6 +11,7 @@ const STEPS: Record<string, { title: string; description: string; parsed?: boole
   reply: { title: "Small talk", description: "Greetings, thanks and anything that is not about products or orders." },
   "products.answer": { title: "Product answers", description: "Answers questions about products, prices and stock from the search result." },
   "orders.answer": { title: "Order status and payment", description: "Tells customers where their order is and how to pay." },
+  "faq.answer": { title: "FAQ answers", description: "Answers questions about the shop from your FAQ page." },
   "order.ask": { title: "Asking for order details", description: "Asks for the name, phone, address or payment method still missing." },
   "router.classify": {
     title: "Understanding the message",
