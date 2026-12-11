@@ -55,6 +55,7 @@ export const sections: NavSection[] = [
     items: [
       { label: "Conversations", to: "/ai/conversations", permission: "conversation.view" },
       { label: "Test chat", to: "/ai/test-chat", permission: "facebook_page.view" },
+      { label: "Prompts", to: "/ai/prompts", permission: "bot_prompt.view" },
     ],
   },
   { label: "Platform", icon: Building2, items: [{ label: "Organizations", to: "/platform/organizations", superadminOnly: true }] },
