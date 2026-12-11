@@ -5,13 +5,16 @@ import { FormModal } from "../components/FormModal";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Button, ConfirmDialog, IconButton, Input, Table, Textarea } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
+import { useGetBotPromptsQuery } from "../features/botPrompts/botPromptsApi";
 import { type Faq, useCreateFaqMutation, useDeleteFaqMutation, useGetFaqsQuery, useUpdateFaqMutation } from "../features/faqs/faqsApi";
 import { errorMessage } from "../services/errorMessage";
+import { PromptCard } from "./BotPromptsPage";
 
 export function FaqPage() {
   const me = useOutletContext<Me>();
   const can = (code: string) => me.permissions.includes(code);
   const faqs = useGetFaqsQuery(undefined, { skip: !can("faq.view") });
+  const faqPrompt = useGetBotPromptsQuery(undefined, { skip: !can("bot_prompt.view") }).data?.find((p) => p.key === "faq.answer");
   const [remove, removing] = useDeleteFaqMutation();
   /** "new" while adding */
   const [editing, setEditing] = useState<Faq | "new" | null>(null);
@@ -66,6 +69,8 @@ export function FaqPage() {
           ]}
         />
       )}
+
+      {faqPrompt && <PromptCard key={faqPrompt.text} prompt={faqPrompt} canEdit={can("bot_prompt.update")} />}
 
       {editing && <FaqForm faq={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
       <ConfirmDialog

@@ -25,7 +25,7 @@ const STEPS: Record<string, { title: string; description: string; parsed?: boole
 
 const placeholders = (text: string) => [...new Set(text.match(/(?<!\{)\{[a-z_]+\}(?!\})/g) ?? [])];
 
-function PromptCard({ prompt, canEdit }: { prompt: BotPrompt; canEdit: boolean }) {
+export function PromptCard({ prompt, canEdit }: { prompt: BotPrompt; canEdit: boolean }) {
   const step = STEPS[prompt.key] ?? { title: prompt.key, description: "" };
   const [draft, setDraft] = useState(prompt.text);
   const [confirmReset, setConfirmReset] = useState(false);
