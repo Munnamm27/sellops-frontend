@@ -1,5 +1,5 @@
 import { MessagesSquare, Percent, ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert, Input, StatCard } from "../../components/ui";
 import { cn } from "../../lib/cn";
 import { errorMessage } from "../../services/errorMessage";
@@ -46,7 +46,10 @@ export function bounds(range: Exclude<Range, "custom">, now = new Date()): [Date
   }
 }
 
-export function Scorecard() {
+type Period = { date_from: string; date_to: string };
+
+/** chats: show the AI chat cards (needs conversation.view). children: more cards for the same period. */
+export function Scorecard({ chats = true, children }: { chats?: boolean; children?: (period: Period) => ReactNode }) {
   const [range, setRange] = useState<Range>("today");
   const today = ymd(new Date());
   const [from, setFrom] = useState(today);
@@ -55,10 +58,9 @@ export function Scorecard() {
   const customValid = from && to && from <= to;
   // the custom range includes its last day
   const [start, end] = range === "custom" ? [parseDay(from), parseDay(to, 1)] : bounds(range);
-  const stats = useGetConversationStatsQuery(
-    { date_from: start.toISOString(), date_to: end.toISOString() },
-    { skip: range === "custom" && !customValid },
-  );
+  const period = { date_from: start.toISOString(), date_to: end.toISOString() };
+  const valid = range !== "custom" || Boolean(customValid);
+  const stats = useGetConversationStatsQuery(period, { skip: !valid || !chats });
   const data = stats.data;
   const rate = data && data.conversations ? Math.round((data.converted / data.conversations) * 1000) / 10 : 0;
   const show = (n: number | undefined) => (stats.isFetching || n === undefined ? "…" : n.toLocaleString());
@@ -93,26 +95,30 @@ export function Scorecard() {
       {range === "custom" && !customValid && <Alert tone="warning">Pick a start date on or before the end date.</Alert>}
       {stats.error && <Alert tone="danger">{errorMessage(stats.error)}</Alert>}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard
-          label="Conversations"
-          value={show(data?.conversations)}
-          icon={<MessagesSquare size={16} />}
-          hint="Chats with a message in this period"
-        />
-        <StatCard
-          label="Order conversions"
-          value={show(data?.converted)}
-          icon={<ShoppingBag size={16} />}
-          hint={data && data.orders !== data.converted ? `${data.orders} orders placed by the AI` : "Chats where the AI placed an order"}
-        />
-        <StatCard
-          label="Conversion rate"
-          value={stats.isFetching || !data ? "…" : `${rate}%`}
-          icon={<Percent size={16} />}
-          hint="Order conversions ÷ conversations"
-        />
-      </div>
+      {valid && children?.(period)}
+
+      {chats && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatCard
+            label="Conversations"
+            value={show(data?.conversations)}
+            icon={<MessagesSquare size={16} />}
+            hint="Chats with a message in this period"
+          />
+          <StatCard
+            label="Order conversions"
+            value={show(data?.converted)}
+            icon={<ShoppingBag size={16} />}
+            hint={data && data.orders !== data.converted ? `${data.orders} orders placed by the AI` : "Chats where the AI placed an order"}
+          />
+          <StatCard
+            label="Conversion rate"
+            value={stats.isFetching || !data ? "…" : `${rate}%`}
+            icon={<Percent size={16} />}
+            hint="Order conversions ÷ conversations"
+          />
+        </div>
+      )}
     </section>
   );
 }

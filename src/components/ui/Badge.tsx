@@ -8,6 +8,8 @@ const tones = {
   warning: "bg-accent-tint text-accent-ink border-accent-border",
   danger: "bg-danger-tint text-danger-dark border-danger-border",
   purple: "bg-purple-tint text-purple border-purple-border",
+  // filled violet-indigo, the usual mark for AI; stands out from the tinted status badges
+  ai: "bg-gradient-to-r from-violet-600 to-indigo-600 text-white border-transparent shadow-sm",
 };
 
 export type BadgeTone = keyof typeof tones;

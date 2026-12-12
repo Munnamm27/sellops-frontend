@@ -42,6 +42,8 @@ export type Order = {
   payment_status: PaymentStatus;
   payments: Payment[];
   created_by: string;
+  /** placed by the Messenger AI agent */
+  by_ai: boolean;
   created_at: string;
 };
 
@@ -63,12 +65,20 @@ export type DeliveryCharges = {
 /** needs_approval: has a payment waiting for approval; to_collect: delivered, money not yet recorded */
 export type PaymentQueue = "needs_approval" | "to_collect";
 
+/** orders placed in the period; revenue leaves cancelled ones out */
+export type OrderStats = { orders: number; revenue: string; by_status: Record<OrderStatus, number> };
+
 type ListParams = { page: number; limit: number; search?: string; status?: OrderStatus; payment?: PaymentQueue };
 
 export const ordersApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getOrders: build.query<{ items: Order[]; meta: PageMeta }, ListParams>({
       query: (params) => ({ url: "/orders", params }),
+      providesTags: ["Order"],
+    }),
+    // date_from included, date_to not; ISO times with a zone
+    getOrderStats: build.query<OrderStats, { date_from: string; date_to: string }>({
+      query: (params) => ({ url: "/orders/stats", params }),
       providesTags: ["Order"],
     }),
     getOrder: build.query<Order, string>({ query: (uuid) => `/orders/${uuid}`, providesTags: ["Order"] }),
@@ -94,6 +104,7 @@ export const ordersApi = baseApi.injectEndpoints({
 export const {
   useGetOrdersQuery,
   useGetOrderQuery,
+  useGetOrderStatsQuery,
   useCreateOrderMutation,
   useSetOrderStatusMutation,
   useGetDeliveryChargesQuery,

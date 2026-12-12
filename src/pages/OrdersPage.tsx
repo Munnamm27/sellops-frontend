@@ -1,6 +1,6 @@
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus, Search, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router";
+import { Link, useNavigate, useOutletContext, useSearchParams } from "react-router";
 import { dayDate, orderNumber, owed, paymentStatuses, shortDate, statuses, taka } from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Badge, Button, Input, Pagination, Table } from "../components/ui";
@@ -22,7 +22,10 @@ export function OrdersPage() {
   const can = (code: string) => me.permissions.includes(code);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<OrderStatus | "">("");
+  // the home page links here with ?status=
+  const [params] = useSearchParams();
+  const linked = params.get("status") ?? "";
+  const [status, setStatus] = useState<OrderStatus | "">(linked in statuses ? (linked as OrderStatus) : "");
   const navigate = useNavigate();
   const orders = useGetOrdersQuery({ page, limit: 10, ...(search && { search }), ...(status && { status }) }, { skip: !can("order.view") });
 
@@ -104,6 +107,13 @@ export function OrdersPage() {
                   >
                     {orderNumber(order)}
                   </Link>
+                  {order.by_ai && (
+                    <span className="ml-2 align-middle">
+                      <Badge tone="ai">
+                        <Sparkles size={12} aria-hidden /> AI
+                      </Badge>
+                    </span>
+                  )}
                   <span className="block text-xs text-ink-secondary">{shortDate(order.created_at)}</span>
                 </span>
               ),

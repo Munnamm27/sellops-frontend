@@ -1,6 +1,6 @@
 import { Bell, History, Search, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
-import { useOutletContext } from "react-router";
+import { useOutletContext, useSearchParams } from "react-router";
 import { PageHeader } from "../components/PageHeader";
 import { AdjustStock, itemName, LowStockWarning, StockHistory } from "../components/StockDialogs";
 import { Alert, Badge, Button, IconButton, Input, Pagination, Switch, Table } from "../components/ui";
@@ -15,7 +15,8 @@ export function StockPage() {
   const can = (code: string) => me.permissions.includes(code);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [lowOnly, setLowOnly] = useState(false);
+  const [params] = useSearchParams();
+  const [lowOnly, setLowOnly] = useState(params.has("low")); // the home page links here with ?low
   const [open, setOpen] = useState<Open | null>(null);
   const stock = useGetStockQuery(
     { page, limit: 10, ...(search && { search }), ...(lowOnly && { low_only: true }) },
