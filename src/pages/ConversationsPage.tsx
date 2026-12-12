@@ -102,7 +102,7 @@ function Bubble({ message }: { message: ChatMessage }) {
           <div
             title={time(message.created_at)}
             className={cn(
-              "whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-relaxed",
+              "whitespace-pre-wrap wrap-anywhere rounded-2xl px-3 py-2 text-[13px] leading-relaxed",
               bot ? "rounded-br-md bg-brand text-white" : "rounded-bl-md bg-hover text-ink",
             )}
           >
@@ -145,7 +145,7 @@ function Thread({ conversation, onBack, onDelete }: { conversation: Conversation
   }, [conversation.uuid, newest]);
 
   return (
-    <section aria-label={`Chat with ${customerName(conversation)}`} className="flex min-h-0 flex-1 flex-col">
+    <section aria-label={`Chat with ${customerName(conversation)}`} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         <button type="button" onClick={onBack} aria-label="Back to chats" className="rounded-lg p-1 text-ink-secondary hover:bg-hover md:hidden">
           <ArrowLeft size={18} />

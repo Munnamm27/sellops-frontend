@@ -247,7 +247,7 @@ export function TestChatPage() {
                   {line.text && (
                     <div
                       className={cn(
-                        "whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13px] leading-relaxed",
+                        "whitespace-pre-wrap wrap-anywhere rounded-2xl px-3 py-2 text-[13px] leading-relaxed",
                         line.from === "customer" && "rounded-br-md bg-brand text-white",
                         line.from === "bot" && "rounded-bl-md border border-line bg-hover text-ink",
                         line.from === "silent" && "border border-dashed border-line-strong text-ink-secondary italic",

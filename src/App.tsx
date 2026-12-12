@@ -12,6 +12,7 @@ import { MyOrganizationPage } from "./pages/MyOrganizationPage";
 import { OrderPage } from "./pages/OrderPage";
 import { NewOrderPage } from "./pages/NewOrderPage";
 import { OrdersPage } from "./pages/OrdersPage";
+import { PaymentGatewayPage } from "./pages/PaymentGatewayPage";
 import { PaymentsPage } from "./pages/PaymentsPage";
 import { FaqPage } from "./pages/FaqPage";
 import { BotPromptsPage } from "./pages/BotPromptsPage";
@@ -49,6 +50,7 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/payment/gateway" element={<PaymentGatewayPage />} />
         {/* the component gallery needs no sign-in */}
         <Route path="/settings/components" element={<ComponentShowcase />} />
         <Route element={<AppLayout />}>
