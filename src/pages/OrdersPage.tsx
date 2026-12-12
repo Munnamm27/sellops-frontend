@@ -1,7 +1,7 @@
 import { ChevronRight, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router";
-import { orderNumber, owed, paymentStatuses, shortDate, statuses, taka } from "../components/OrderDialogs";
+import { dayDate, orderNumber, owed, paymentStatuses, shortDate, statuses, taka } from "../components/OrderDialogs";
 import { PageHeader } from "../components/PageHeader";
 import { Alert, Badge, Button, Input, Pagination, Table } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
@@ -123,6 +123,7 @@ export function OrdersPage() {
                 <span>
                   {order.district}
                   <span className="block text-xs text-ink-secondary">{order.thana}</span>
+                  <span className="block text-xs text-ink-secondary">Est. {dayDate(order.estimated_delivery_date)}</span>
                 </span>
               ),
             },

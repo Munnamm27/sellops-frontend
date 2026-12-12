@@ -62,6 +62,10 @@ export const owed = (order: Order) => {
 export const shortDate = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
+// a date without a time: read as local midnight, so it never shifts a day across time zones
+export const dayDate = (ymd: string) =>
+  new Date(`${ymd}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+
 export function Totals({ subtotal, charge, total }: { subtotal: string | number; charge: string | null; total: string | number }) {
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-y-1 border-t border-line pt-3 text-[13px] tabular-nums">

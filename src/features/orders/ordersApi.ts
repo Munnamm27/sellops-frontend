@@ -32,6 +32,8 @@ export type Order = {
   subtotal: string;
   delivery_charge: string;
   total: string;
+  /** a calendar date, YYYY-MM-DD: 3 days after the order in Dhaka, 5 elsewhere */
+  estimated_delivery_date: string;
   items: Array<{ uuid: string; product_name: string; variant_name: string; unit_price: string; quantity: number; line_total: string }>;
   paid: string;
   /** recorded, waiting for approval */

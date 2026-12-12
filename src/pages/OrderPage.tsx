@@ -1,8 +1,8 @@
-import { ArrowLeft, Check, CircleX, Clock, MapPin, Phone, Plus, StickyNote, TriangleAlert, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarClock, Check, CircleX, Clock, MapPin, Phone, Plus, StickyNote, TriangleAlert, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useOutletContext, useParams } from "react-router";
 import { OrderPayments, PaymentForm } from "../components/OrderPayments";
-import { orderNumber, owed, paymentStatuses, shortDate, statuses, taka, Totals } from "../components/OrderDialogs";
+import { dayDate, orderNumber, owed, paymentStatuses, shortDate, statuses, taka, Totals } from "../components/OrderDialogs";
 import { Alert, Badge, Button, Card, ConfirmDialog, Spinner } from "../components/ui";
 import type { Me } from "../features/auth/authApi";
 import { useGetOrderQuery, useSetOrderStatusMutation, type Order, type OrderStatus } from "../features/orders/ordersApi";
@@ -173,6 +173,9 @@ function OrderView({ uuid }: { uuid: string }) {
               <span className="block text-ink-secondary">
                 {order.thana}, {order.district}
               </span>
+            </Detail>
+            <Detail icon={<CalendarClock size={15} />}>
+              Estimated delivery <span className="font-medium text-ink">{dayDate(order.estimated_delivery_date)}</span>
             </Detail>
             {order.note && (
               <Detail icon={<StickyNote size={15} />}>
