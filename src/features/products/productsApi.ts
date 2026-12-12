@@ -8,7 +8,7 @@ export type Variant = {
   sku: string | null;
   price: string;
   discount_percent: string;
-  final_price: string;
+  discounted_price: string;
   cost_price: string | null;
   stock_quantity: number;
   reserved_quantity: number;

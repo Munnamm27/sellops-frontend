@@ -226,7 +226,7 @@ export function ProductVariants({ uuid, canEdit, onClose }: { uuid: string; canE
             <div>
               <p className="font-medium text-heading">{variant.name}</p>
               <p className="text-xs tabular-nums text-ink-secondary">
-                {variant.final_price}
+                {variant.discounted_price}
                 {Number(variant.discount_percent) > 0 && ` (${variant.price} less ${Number(variant.discount_percent)}%)`}
                 {` · ${variant.stock_quantity} in stock`}
                 {variant.sku && ` · ${variant.sku}`}

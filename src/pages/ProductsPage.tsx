@@ -42,7 +42,7 @@ export function ProductsPage() {
   };
 
   const price = ({ variants }: Product) => {
-    const prices = variants.map((v) => Number(v.final_price));
+    const prices = variants.map((v) => Number(v.discounted_price));
     const [low, high] = [Math.min(...prices), Math.max(...prices)];
     const discount = Math.max(...variants.map((v) => Number(v.discount_percent)));
     return (

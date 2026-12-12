@@ -46,7 +46,7 @@ export function NewOrderPage() {
         product: product.name,
         variant: variant.name,
         image: product.image_url,
-        price: Number(variant.final_price),
+        price: Number(variant.discounted_price),
         available: variant.stock_quantity - variant.reserved_quantity,
       })),
     );
